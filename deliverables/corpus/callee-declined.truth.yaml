@@ -1,0 +1,15 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: callee-declined
+verdict: fail
+failure_stage: call_setup
+basis: Leg B rings (frame 35) and the callee answers 603 Decline (frame 37); the PBX sends 403 Forbidden with Reason
+  Q.850 cause 21 (call rejected) to the caller (frame 39), acknowledged (frame 40). The call was never established.
+decisive_frames:
+- 35
+- 37
+- 38
+- 39
+- 40
+expected_skills:
+- 02-call-flow

@@ -1,0 +1,14 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: c13-unregistered-callee
+verdict: fail
+failure_stage: routing
+basis: Credentialed INVITEs to 1006 (frame 34) and 1005 (frame 49) answered by the PBX with 404 Not Found and Reason
+  Q.850 cause 3 (frames 36, 51); no INVITE leaves the PBX.
+decisive_frames:
+- 34
+- 36
+- 49
+- 51
+expected_skills:
+- 02-call-flow

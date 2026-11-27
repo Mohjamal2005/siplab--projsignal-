@@ -1,0 +1,24 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: c7-mobile-desktop
+verdict: pass
+failure_stage: none
+basis: Registrations accepted (frames 6, 17, 25, 33); both call legs answered and acknowledged (frames 50-52, 104);
+  both legs terminated with BYE/200 (frames 6414-6420); 4 RTP streams with 0 % loss; tester confirmed two-way audio.
+  Frames 41-47 of the raw capture (an earlier attempt rejected with 488 that carried SRTP keys) were removed before
+  extraction.
+decisive_frames:
+- 6
+- 25
+- 33
+- 50
+- 51
+- 52
+- 104
+- 6414
+- 6416
+- 6417
+- 6420
+expected_skills:
+- 01-registration
+- 02-call-flow

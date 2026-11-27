@@ -1,0 +1,19 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: c10-messaging
+verdict: pass
+failure_stage: none
+basis: '1001 to 1002: MESSAGE (frame 8) accepted with 202 (frame 9), relayed (frame 10) and answered 200 by 1002
+  (frame 11). 1002 to 1001: MESSAGE (frame 27) accepted with 202 (frame 28), relayed (frame 29) and answered 200
+  by 1001 (frame 30). The 415 responses concern is-composing and delivery-notification bodies, not the text messages.'
+decisive_frames:
+- 8
+- 9
+- 10
+- 11
+- 27
+- 28
+- 29
+- 30
+expected_skills:
+- 04-messaging

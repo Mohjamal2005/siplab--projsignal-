@@ -1,0 +1,19 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: c9-mobile-mobile
+verdict: pass
+failure_stage: none
+basis: First INVITE offered SRTP only and was rejected with 488 (frame 33); the retry with RTP/AVP (frame 38) was
+  answered on both legs (frames 46-48) and acknowledged (frames 47, 72); both legs ended with BYE/200 (frames 3031-3037);
+  4 RTP streams with 0 % loss; tester confirmed two-way audio.
+decisive_frames:
+- 46
+- 47
+- 48
+- 72
+- 3031
+- 3032
+- 3033
+- 3037
+expected_skills:
+- 02-call-flow

@@ -1,0 +1,15 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: registration-admin-reregister
+verdict: pass
+failure_stage: none
+basis: 1001 registered (frames 3-4); 1000 de-registered after a stale-nonce 401 (frames 13-16, Expires 0) and registered
+  again (frames 22-23); 1001 registered again (frames 31-32). The 401 challenges are expected; the unanswered de-registration
+  attempt (frames 24-25) is superseded by the later successful registration.
+decisive_frames:
+- 4
+- 16
+- 23
+- 32
+expected_skills:
+- 01-registration

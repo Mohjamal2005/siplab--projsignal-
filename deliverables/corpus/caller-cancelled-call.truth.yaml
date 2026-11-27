@@ -1,0 +1,21 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: caller-cancelled-call
+verdict: pass
+failure_stage: none
+basis: 'Ringing on both legs (frames 39, 40); CANCEL from the caller (frame 42) answered 200 (frame 43); INVITE
+  ended with 487 (frame 44); the PBX cancels leg B (frames 45-47) and both 487s are acknowledged (frames 48, 49).
+  A caller-cancelled call is a correctly completed CANCEL procedure, not a failure (RFC 3261 §9). Earlier frames:
+  a stray CANCEL answered 481 (frames 2-3) and an SRTP-only attempt rejected with 488.'
+decisive_frames:
+- 39
+- 42
+- 43
+- 44
+- 45
+- 46
+- 47
+- 48
+- 49
+expected_skills:
+- 02-call-flow
