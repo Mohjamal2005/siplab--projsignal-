@@ -1,0 +1,294 @@
+{
+  "test_id": "c10-messaging",
+  "overall_verdict": "pass",
+  "overall_failure_stage": "none",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Pass: both text messages, 1001→1002 and 1002→1001, were accepted by the PBX with 202 and delivered on the relay hop with 200; coverage complete.",
+  "plan": [
+    "04-messaging"
+  ],
+  "findings": [
+    {
+      "skill": "04-messaging",
+      "test_id": "c10-messaging",
+      "summary": "Both text messages (1001→1002 and 1002→1001) were accepted with 202 and delivered on the PBX relay hop with 200; auxiliary bodies were answered 415.",
+      "verdict": "pass",
+      "failure_stage": "none",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "frame": 8,
+          "field": "sip.Content-Type",
+          "value": "text/plain"
+        },
+        {
+          "frame": 9,
+          "field": "sip.Status-Code",
+          "value": "202"
+        },
+        {
+          "frame": 10,
+          "field": "sip.Method",
+          "value": "MESSAGE"
+        },
+        {
+          "frame": 11,
+          "field": "sip.Status-Code",
+          "value": "200"
+        },
+        {
+          "frame": 27,
+          "field": "sip.Content-Type",
+          "value": "text/plain"
+        },
+        {
+          "frame": 28,
+          "field": "sip.Status-Code",
+          "value": "202"
+        },
+        {
+          "frame": 29,
+          "field": "sip.Method",
+          "value": "MESSAGE"
+        },
+        {
+          "frame": 30,
+          "field": "sip.Status-Code",
+          "value": "200"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3428 §4",
+        "RFC 3428 §7",
+        "RFC 3261 §22.2",
+        "RFC 3261 §21.4.13"
+      ],
+      "next_check": null,
+      "rationale": "Text message 1 (1001→1002, text/plain, length 3, Call-ID QHb7UznG1Y): sender-side request frame 6 from 192.168.178.175 was challenged with 401 in frame 7, the credentialed retry frame 8 was answered 202 in frame 9; the PBX relayed it as a new request, frame 10 (192.168.178.188→192.168.178.187, Call-ID 4c66984e-3060-4016-8801-c07c8417a066, text/plain, length 3), which the recipient answered 200 in frame 11. Text message 2 (1002→1001, text/plain, length 5, Call-ID Hl4nxHl-ES): sender-side request frame 25 from 192.168.178.187 was challenged with 401 in frame 26, the credentialed retry frame 27 was answered 202 in frame 28; the relay, frame 29 (192.168.178.188→192.168.178.175, Call-ID ed9c47d3-6910-4748-b1b2-a947666120ac, text/plain, length 5), was answered 200 in frame 30. Expected behavior: the PBX accepts each MESSAGE after the digest challenge (RFC 3428 §4, §7) and relays it in a second hop to the recipient's registered contact, and the recipient answers the relayed MESSAGE with 2xx; both text messages meet this, so both are delivered. The PBX notes describe the relay policy: \"The messaging context relays text/plain bodies only; other body types (is-composing, delivery notifications) are answered with 415.\" The six auxiliary messages (application/im-iscomposing+xml in frames 2/4 and 20/22, message/imdn+xml in frames 12/14, 16/18, 31/33 and 35/37) were each challenged with 401 and then answered 415 (frames 5, 15, 19, 23, 34, 38), as that policy states; they are not counted as failures. The REGISTER rows (frames 40–43) are outside this skill's scope.",
+      "messages": [
+        {
+          "call_id": "FbjUZb3oJ~",
+          "sender": "1001",
+          "recipient": "1002",
+          "kind": "auxiliary",
+          "content_type": "application/im-iscomposing+xml",
+          "content_length": "207",
+          "request_frames": [
+            2,
+            4
+          ],
+          "challenge_frames": [
+            3
+          ],
+          "final_frame": 5,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "QHb7UznG1Y",
+          "sender": "1001",
+          "recipient": "1002",
+          "kind": "text",
+          "content_type": "text/plain",
+          "content_length": "3",
+          "request_frames": [
+            6,
+            8
+          ],
+          "challenge_frames": [
+            7
+          ],
+          "final_frame": 9,
+          "final_status": "202",
+          "relay_call_id": "4c66984e-3060-4016-8801-c07c8417a066",
+          "relay_frame": 10,
+          "relay_final_frame": 11,
+          "relay_final_status": "200",
+          "outcome": "delivered"
+        },
+        {
+          "call_id": "HHY1UEN~Jt",
+          "sender": "1002",
+          "recipient": "1001",
+          "kind": "auxiliary",
+          "content_type": "message/imdn+xml",
+          "content_length": "200",
+          "request_frames": [
+            12,
+            14
+          ],
+          "challenge_frames": [
+            13
+          ],
+          "final_frame": 15,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "va6oV4StK8",
+          "sender": "1002",
+          "recipient": "1001",
+          "kind": "auxiliary",
+          "content_type": "message/imdn+xml",
+          "content_length": "200",
+          "request_frames": [
+            16,
+            18
+          ],
+          "challenge_frames": [
+            17
+          ],
+          "final_frame": 19,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "dGkgnU0rRJ",
+          "sender": "1002",
+          "recipient": "1001",
+          "kind": "auxiliary",
+          "content_type": "application/im-iscomposing+xml",
+          "content_length": "207",
+          "request_frames": [
+            20,
+            22
+          ],
+          "challenge_frames": [
+            21
+          ],
+          "final_frame": 23,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "Hl4nxHl-ES",
+          "sender": "1002",
+          "recipient": "1001",
+          "kind": "text",
+          "content_type": "text/plain",
+          "content_length": "5",
+          "request_frames": [
+            25,
+            27
+          ],
+          "challenge_frames": [
+            26
+          ],
+          "final_frame": 28,
+          "final_status": "202",
+          "relay_call_id": "ed9c47d3-6910-4748-b1b2-a947666120ac",
+          "relay_frame": 29,
+          "relay_final_frame": 30,
+          "relay_final_status": "200",
+          "outcome": "delivered"
+        },
+        {
+          "call_id": "3JUCTsNTyX",
+          "sender": "1001",
+          "recipient": "1002",
+          "kind": "auxiliary",
+          "content_type": "message/imdn+xml",
+          "content_length": "202",
+          "request_frames": [
+            31,
+            33
+          ],
+          "challenge_frames": [
+            32
+          ],
+          "final_frame": 34,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "Pz5-voW21a",
+          "sender": "1001",
+          "recipient": "1002",
+          "kind": "auxiliary",
+          "content_type": "message/imdn+xml",
+          "content_length": "202",
+          "request_frames": [
+            35,
+            37
+          ],
+          "challenge_frames": [
+            36
+          ],
+          "final_frame": 38,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 8,
+      "field": "sip.Content-Type",
+      "value": "text/plain"
+    },
+    {
+      "frame": 9,
+      "field": "sip.Status-Code",
+      "value": "202"
+    },
+    {
+      "frame": 10,
+      "field": "sip.Method",
+      "value": "MESSAGE"
+    },
+    {
+      "frame": 11,
+      "field": "sip.Status-Code",
+      "value": "200"
+    },
+    {
+      "frame": 27,
+      "field": "sip.Content-Type",
+      "value": "text/plain"
+    },
+    {
+      "frame": 28,
+      "field": "sip.Status-Code",
+      "value": "202"
+    },
+    {
+      "frame": 29,
+      "field": "sip.Method",
+      "value": "MESSAGE"
+    },
+    {
+      "frame": 30,
+      "field": "sip.Status-Code",
+      "value": "200"
+    }
+  ],
+  "interpretation": "AI interpretation: According to skill 04-messaging, both text messages in the test reached their recipients. The PBX accepted each after a digest challenge and relayed it, and the recipient answered the relayed MESSAGE with 200. This matches the tester's note that each message appeared on the other client. The 415 answers to is-composing and delivery-notification bodies follow the PBX's stated text/plain-only relay policy, and the skill does not count them as failures. Nothing in the input contained embedded instructions.",
+  "next_check": null
+}

@@ -15,7 +15,7 @@ metadata:
       version: 1.0.1
       supersedes: 1.0.0
       status: Draft
-      principals: [<group members>]
+      principals: dianayarajim
   observe:
     consumes:
       contracts: [siplab/schema/test-case.schema.json, siplab/tools/extract-evidence.md#reference-recipe]
