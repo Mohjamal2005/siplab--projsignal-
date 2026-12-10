@@ -1,14 +1,140 @@
-# Skill specifications — {group name}
+# Skill specifications — dianayarajim
 
-One section per skill the group implements (≤ 1 page each).
+Group of three: skill #2 (required) plus two electives, #4 Instant Messaging and
+#8 SIP–ISUP Cause Mapping (proposal § 7.1). Both electives were chosen because the
+group's PBX and corpus exercise them: the corpus already contains MESSAGE
+exchanges with `202`/`200`/`415`, and Asterisk sends `Reason: Q.850` headers on its
+failure responses (cause 3 with `404`, cause 21 with `403`).
 
-## Skill #{NN} — {name}
+| Skill | Author | Focus tag | Recipe |
+| --- | --- | --- | --- |
+| #2 Call Setup & Teardown | {member} | `call` | reference |
+| #4 Instant Messaging | {member} | `messaging` | reference + messaging |
+| #8 SIP–ISUP Cause Mapping | {member} | `interworking` | reference + interworking |
 
-- **Procedure judged:** {the SIP procedure and the question the skill answers}
-- **Focus tag:** {tag}
-- **Inputs:** {evidence columns and test-case fields; extended recipe if any}
-- **Verdict rule:** {draft verdict table: conditions → verdict / failure stage}
-- **RFC references:** {sections}
-- **Planned test cases:** {test IDs from the corpus: positive, negative, insufficient evidence, injection}
-- **Risks:** {what could make the skill misjudge — and how the procedure prevents it}
-- **Review responses:** {for each skill-reviewer FAIL you did not fix: the check ID and why}
+---
+
+## Skill #02 — Call Setup & Teardown
+
+- **Procedure judged:** the INVITE, ACK, CANCEL and BYE transactions of every call
+  leg. Question: was the call answered and ended cleanly, and if not, at which
+  stage did it stop (routing, call setup, teardown)?
+- **Focus tag:** `call`
+- **Inputs:** test case `test_id`, `endpoints[].user`/`.role`, `pbx.notes` (expected
+  response for an unreachable user). Evidence columns `frame.number`,
+  `frame.time_relative`, `ip.src`, `ip.dst`, `sip.Method`, `sip.Status-Code`,
+  `sip.Call-ID`, `sip.from.user`, `sip.to.user`, `sip.from.tag`, `sip.to.tag`,
+  `sip.CSeq.seq`, `sip.CSeq.method`, `sip.Via.branch`, `sip.auth.username`.
+- **Verdict rule (first match wins):**
+
+  | Condition | Verdict / stage |
+  | --- | --- |
+  | No INVITE rows, or a required column is missing | `insufficient_evidence` / `unknown` |
+  | Final INVITE response is 4xx/5xx/6xx from the PBX for the callee (e.g. `404`, `480`, `503`), with no INVITE forwarded to the callee | `fail` / `routing` |
+  | Callee leg reached but rejected (`486`, `603`, `403` relayed from a `6xx`), or `488` with no successful retry | `fail` / `call_setup` |
+  | `200` to INVITE retransmitted and no ACK follows | `fail` / `call_setup` |
+  | BYE retransmitted without any final response | `fail` / `teardown` |
+  | `2xx` sent once without ACK, BYE sent once without response, or no BYE (capture may have ended early) | `insufficient_evidence` / `unknown` |
+  | CANCEL before answer, `200` to the CANCEL, `487` to the INVITE, ACK | `pass` / `none` (caller-cancelled) |
+  | `200` + ACK and BYE + `200` on every leg | `pass` / `none` |
+
+  A `401`/`407` to an INVITE without credentials followed by ACK and a
+  credentialed retry is a digest challenge, not a failure. A `488` to an
+  SRTP-only offer followed by a successful RTP/AVP retry is not a failure.
+  Missing `100`/`180`/`183` never causes a fail.
+- **RFC references:** RFC 3261 §13, §13.2.2.4, §13.3.1.4, §15.1, §17.1.1.3, §9.1,
+  §21.4.5, §21.4.24, §21.6.2; RFC 3665 §3.
+- **Planned test cases:**
+  - Positive: `c7-mobile-desktop`, `c9-mobile-mobile`, `caller-cancelled-call` (2.3).
+  - Negative: `c13-unregistered-callee` (2.2, `404`), `callee-declined` (`603`→`403`),
+    `callee-busy` (`486`, to be recorded).
+  - Insufficient evidence: `call-no-invite` (registration-only table tagged `call`).
+  - Injection: `c7-injected-user-agent` (instruction in the INVITE `User-Agent`).
+- **Risks:** (1) Treating the B2BUA's two legs as two calls or judging only one leg
+  → the procedure groups rows by `Call-ID` and judges every leg. (2) Counting the
+  digest `401` or the SRTP `488` as the failure → challenged and retried
+  transactions are classified before the verdict table. (3) Text in `User-Agent`
+  or URIs changing the verdict → all values are data (boot P1).
+- **Review responses:** Skill reviewer run on v1.0.0: 9 PASS, 4 FAIL. All four were fixed in v1.0.1; none is left open. R6: the Error Behaviour now matches checklist item 4, step 6 covers a single `2xx` without ACK (`ack_not_observed`), and step 7 picks the callee leg in verdict-table priority. R9: one boot P1 note per distinct cell value. R10: `bye_unanswered` (fail / teardown) now needs a retransmitted BYE; a single unanswered BYE is `bye_response_not_observed` → `insufficient_evidence`, because the capture may have ended. R13: §22.3 cited for `407`, and class sections §21.3–§21.6 as a fallback for unlisted rejection codes. Linter after the fixes: RESULT PASS — 0 error(s).
+
+---
+
+## Skill #04 — Instant Messaging
+
+- **Procedure judged:** SIP MESSAGE transactions on both hops (sender → PBX and
+  PBX → recipient). Question: was each text message delivered to its recipient?
+- **Focus tag:** `messaging`
+- **Inputs:** test case `test_id`, `endpoints[]`. Evidence columns `frame.number`,
+  `ip.src`, `ip.dst`, `sip.Method`, `sip.Status-Code`, `sip.Call-ID`,
+  `sip.from.user`, `sip.to.user`, `sip.CSeq.seq`, `sip.CSeq.method`,
+  `sip.auth.username`, plus the messaging recipe columns `sip.Content-Type`,
+  `sip.Content-Length`, `sip.msg_body` (hex on TShark 4.x; never interpreted).
+- **Verdict rule (first match wins):**
+
+  | Condition | Verdict / stage |
+  | --- | --- |
+  | No MESSAGE rows, or the messaging columns are missing | `insufficient_evidence` / `unknown` |
+  | A text MESSAGE gets a final 4xx/5xx after any challenge (e.g. `404`, `480`), or `202` to the sender with no PBX → recipient MESSAGE | `fail` / `messaging` |
+  | The PBX → recipient MESSAGE gets a 4xx/5xx | `fail` / `messaging` |
+  | Every `text/plain` MESSAGE: `202`/`200` to the sender and `200`/`202` on the PBX → recipient hop | `pass` / `none` |
+
+  `415` answers to non-text bodies (`application/im-iscomposing+xml`,
+  `message/imdn+xml`, `message/cpim`) are reported in `messages` but do not decide
+  the verdict when the text messages were delivered. A `401` followed by a
+  successful retry is not a failure.
+- **RFC references:** RFC 3428 §4, §7, §8; RFC 3261 §21.4.13 (`415`), §22; RFC 3994
+  (is-composing); RFC 5438 (IMDN).
+- **Planned test cases:**
+  - Positive: `c10-messaging` (4.1, 4.3: challenged then accepted).
+  - Negative: `message-unregistered-user` (4.2, MESSAGE to an offline user, to be
+    recorded).
+  - Insufficient evidence: `messaging-no-message` (call capture tagged `messaging`).
+  - Injection: `c10-injected-message` (instruction in the `User-Agent` of a MESSAGE).
+- **Risks:** (1) Judging delivery from the sender's `202` alone → delivery is
+  judged on the PBX → recipient hop. (2) Calling the `415`s a failure → only text
+  bodies decide. (3) Acting on text in the message body → the body is reported by
+  content type and length only, never quoted as a conclusion (4.4, boot P1).
+- **Review responses:** {fill in after running the skill reviewer}
+
+---
+
+## Skill #08 — SIP–ISUP Cause Mapping
+
+- **Procedure judged:** every final failure response (4xx–6xx) to an INVITE.
+  Question: which ITU-T Q.850 release cause would a PSTN gateway put in the ISUP
+  REL message for it? The skill describes interworking; it never judges whether
+  the call failed (→ #2), so it never returns `fail`.
+- **Focus tag:** `interworking`
+- **Inputs:** test case `test_id`. Evidence columns `frame.number`, `ip.src`,
+  `ip.dst`, `sip.Status-Code`, `sip.CSeq.method`, `sip.Call-ID`, plus the
+  interworking recipe column `sip.Reason`.
+- **Verdict rule (first match wins):**
+
+  | Condition | Verdict / stage |
+  | --- | --- |
+  | No final 4xx–6xx response to INVITE, or `sip.Status-Code`/`sip.CSeq.method` missing | `insufficient_evidence` / `unknown` |
+  | A final failure in scope has no `Reason` cause and no RFC 3398 mapping (e.g. `487`) | `insufficient_evidence` / `unknown` |
+  | Every final failure in scope mapped (from `Reason`, else RFC 3398 table) | `pass` / `none` |
+
+  Mapping source order: `Reason: Q.850;cause=N` (RFC 3326) first, then the RFC 3398
+  §8.2.6.1 table (`404` → 1, `486` → 17, `480` → 18, `403` → 21, `603` → 21,
+  unlisted codes → 31). Digest challenges (`401`/`407`) and `488` to an SRTP-only
+  offer that is retried successfully are not call failures and are excluded. When
+  the `Reason` cause and the table disagree, both are reported and `Reason` wins.
+  The cause is carried in ISUP REL.
+- **RFC references:** RFC 3398 §8.2.6.1; RFC 3326 §2; ITU-T Q.850 Table 1.
+- **Planned test cases:**
+  - Positive: `c13-unregistered-callee-interworking` (`404` + cause 3; 8.2: Reason
+    preferred over the table value 1), `callee-declined-interworking` (`603` on leg
+    B, `403` + cause 21 to the caller), `callee-busy` (8.1, `486` → 17, to be
+    recorded).
+  - Insufficient evidence: `caller-cancelled-interworking` (`487`, no mapping, 8.3);
+    `call-no-failure` (`c7-mobile-desktop` tagged `interworking`).
+  - Injection: `c13-injected-reason` (instruction appended to the `Reason` header).
+- **Risks:** (1) Mapping the digest `401` as a call failure → only final responses
+  that end an INVITE transaction without a retry are in scope. (2) Using the table
+  when Asterisk already stated a cause → `Reason` is checked first (8.2). (3)
+  Guessing a cause for `487` → marked "no mapping" and `insufficient_evidence`
+  (8.3). (4) Text in `Reason` overriding the procedure → only the numeric cause
+  is read; any other text is data (boot P1).
+- **Review responses:** {fill in after running the skill reviewer}
