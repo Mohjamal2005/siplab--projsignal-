@@ -1,0 +1,78 @@
+{
+  "test_id": "auth-wrong-password",
+  "overall_verdict": "fail",
+  "overall_failure_stage": "authentication",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Endpoint 1005 authentication failed; the latest credentialed REGISTER received 401.",
+  "plan": [
+    "01-registration"
+  ],
+  "findings": [
+    {
+      "skill": "01-registration",
+      "test_id": "auth-wrong-password",
+      "summary": "Endpoint 1005 sent credentialed REGISTER attempts but received 401 responses, so authentication failed.",
+      "verdict": "fail",
+      "failure_stage": "authentication",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "frame": 7,
+          "field": "sip.auth.username",
+          "value": "\"1005\""
+        },
+        {
+          "frame": 8,
+          "field": "sip.Status-Code",
+          "value": "401"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3261 §10.2",
+        "RFC 3261 §10.3",
+        "RFC 3261 §22.2",
+        "RFC 3261 §21.4.2"
+      ],
+      "next_check": "Compare the password of endpoint 1005 in the PBX configuration with the client's account settings.",
+      "rationale": "For user 1005, frames 1–3 and 4–7 show repeated REGISTER attempts grouped into two Call-IDs. The latest credentialed REGISTER at frame 7 was answered by 401 at frame 8. A valid registration challenge-and-retry sequence should end in success or establish why credentials were rejected. Suspected cause: the password configured in the Linphone client differs from the PBX password.",
+      "registrations": [
+        {
+          "user": "1005",
+          "call_id": "LuQF~8~ULB",
+          "request_frames": [
+            1,
+            3,
+            4,
+            7
+          ],
+          "challenge_frames": [
+            2,
+            5
+          ],
+          "final_frame": 8,
+          "final_status": "401",
+          "credentials_sent": true,
+          "digest_algorithm": "MD5",
+          "granted_expires": null,
+          "outcome": "auth_failed"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 7,
+      "field": "sip.auth.username",
+      "value": "\"1005\""
+    },
+    {
+      "frame": 8,
+      "field": "sip.Status-Code",
+      "value": "401"
+    }
+  ],
+  "interpretation": "AI interpretation: The registration skill found authentication failure for endpoint 1005, based on a credentialed REGISTER at frame 7 receiving 401 at frame 8. It suspects a mismatch between the Linphone and PBX passwords.",
+  "next_check": "Compare the password of endpoint 1005 in the PBX configuration with the client's account settings."
+}
