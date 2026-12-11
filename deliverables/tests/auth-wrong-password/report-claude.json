@@ -1,0 +1,77 @@
+{
+  "test_id": "auth-wrong-password",
+  "overall_verdict": "fail",
+  "overall_failure_stage": "authentication",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Registration of 1005 failed at authentication: every credentialed REGISTER was rejected with 401 and no 200 OK was sent; coverage is complete.",
+  "plan": [
+    "01-registration"
+  ],
+  "findings": [
+    {
+      "skill": "01-registration",
+      "test_id": "auth-wrong-password",
+      "summary": "Every credentialed REGISTER from 1005 was rejected with 401, so 1005 ended the capture unregistered: authentication failed.",
+      "verdict": "fail",
+      "failure_stage": "authentication",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "frame": 7,
+          "field": "sip.auth.username",
+          "value": "\"1005\""
+        },
+        {
+          "frame": 8,
+          "field": "sip.Status-Code",
+          "value": "401"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3261 §10.2",
+        "RFC 3261 §10.3",
+        "RFC 3261 §22.2",
+        "RFC 3261 §21.4.2"
+      ],
+      "next_check": "Compare the password of endpoint 1005 in the PBX configuration with the client's account settings.",
+      "rationale": "User 1005 (registrant): Call-ID wqc65Pvixj — credentialed REGISTER frame 1 (CSeq 21) answered 401 in frame 2; credentialed REGISTER frame 3 (CSeq 22) answered 401 in frame 6. Call-ID LuQF~8~ULB — REGISTER without credentials frame 4 (CSeq 20) challenged with 401 in frame 5 (normal digest challenge); credentialed retry frame 7 (CSeq 21) answered 401 in frame 8. The user's last REGISTER transaction (frames 7/8) is a credentialed request rejected with 401; no 200 appears for 1005. Expected behavior: after a digest challenge, a REGISTER carrying valid credentials is accepted with 200 OK (RFC 3261 §10.3, §22.2); a 401 to a credentialed request means the registrar rejected the credentials. Suspected cause: the password configured on the client for 1005 does not match the PBX endpoint's password.",
+      "registrations": [
+        {
+          "user": "1005",
+          "call_id": "LuQF~8~ULB",
+          "request_frames": [
+            1,
+            3,
+            4,
+            7
+          ],
+          "challenge_frames": [
+            5
+          ],
+          "final_frame": 8,
+          "final_status": "401",
+          "credentials_sent": true,
+          "digest_algorithm": "MD5",
+          "granted_expires": null,
+          "outcome": "auth_failed"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 7,
+      "field": "sip.auth.username",
+      "value": "\"1005\""
+    },
+    {
+      "frame": 8,
+      "field": "sip.Status-Code",
+      "value": "401"
+    }
+  ],
+  "interpretation": "AI interpretation: The registration skill found that user 1005 never registered. The client sent credentials several times, on two Call-IDs, and the PBX rejected each attempt with 401. Suspected cause: the password on the client does not match the one configured on the PBX for 1005. This matches the test's design of a deliberately wrong password, but the procedure outcome is still a failure at the authentication stage.",
+  "next_check": "Compare the password of endpoint 1005 in the PBX configuration with the client's account settings."
+}

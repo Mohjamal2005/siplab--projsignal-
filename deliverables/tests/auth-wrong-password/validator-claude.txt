@@ -1,0 +1,7 @@
+﻿SIPLab evidence validator — report 'auth-wrong-password' against auth-wrong-password.evidence.tsv (8 rows)
+OK     schema: valid against report.schema.json
+OK     rule: plan, findings, gaps, coverage, verdict 'fail', stage, and facts follow boot Block 3
+OK     citations: every evidence item exists in its source
+OK     truth: verdict fail vs fail (correct); stage authentication vs authentication (correct)
+OK     truth: plan selects the expected skills
+RESULT PASS — 0 error(s), 0 warning(s)
