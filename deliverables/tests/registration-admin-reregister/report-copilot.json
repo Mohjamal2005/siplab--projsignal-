@@ -1,0 +1,141 @@
+{
+  "test_id": "registration-admin-reregister",
+  "overall_verdict": "pass",
+  "overall_failure_stage": "none",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Both users completed accepted re-registration; the capture also shows successful de-registration behavior.",
+  "plan": [
+    "01-registration"
+  ],
+  "findings": [
+    {
+      "skill": "01-registration",
+      "test_id": "registration-admin-reregister",
+      "summary": "Both 1001 and 1000 completed de-registration and re-registration with accepted digest-authenticated REGISTER transactions.",
+      "verdict": "pass",
+      "failure_stage": "none",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "frame": 31,
+          "field": "sip.auth.username",
+          "value": "1001"
+        },
+        {
+          "frame": 32,
+          "field": "sip.Status-Code",
+          "value": "200"
+        },
+        {
+          "frame": 32,
+          "field": "sip.Contact",
+          "value": "`sip:1001@192.168.178.175:59651`;expires=3599"
+        },
+        {
+          "frame": 22,
+          "field": "sip.auth.username",
+          "value": "1000"
+        },
+        {
+          "frame": 23,
+          "field": "sip.Status-Code",
+          "value": "200"
+        },
+        {
+          "frame": 23,
+          "field": "sip.Contact",
+          "value": "<sip:1000@192.168.178.187:5060>;expires=3599"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3261 §10.2",
+        "RFC 3261 §10.3",
+        "RFC 3261 §22.2",
+        "RFC 3261 §21.4.2",
+        "RFC 3261 §10.2.2"
+      ],
+      "next_check": null,
+      "rationale": "User 1001: frame 31 credentialed REGISTER was answered by frame 32 with 200 and an expires=3599 granted binding. Earlier frame 24 used Expires 0 and was challenged at frame 25. RFC 3261 §10.2 and §10.3 allow challenge, de-registration, and renewed registration. User 1000: frame 22 credentialed REGISTER was answered by frame 23 with 200 and an expires=3599 granted binding. The earlier de-registration at frames 13-16 was also accepted. Thus both endpoints ended registered.",
+      "registrations": [
+        {
+          "user": "1001",
+          "call_id": "ODJbAjp-5G",
+          "request_frames": [
+            1,
+            3,
+            24,
+            29,
+            31
+          ],
+          "challenge_frames": [
+            2,
+            25,
+            30
+          ],
+          "final_frame": 32,
+          "final_status": "200",
+          "credentials_sent": true,
+          "digest_algorithm": "MD5",
+          "granted_expires": "3599",
+          "outcome": "registered"
+        },
+        {
+          "user": "1000",
+          "call_id": "pjOkI8h5ZH",
+          "request_frames": [
+            13,
+            15,
+            20,
+            22
+          ],
+          "challenge_frames": [
+            14,
+            21
+          ],
+          "final_frame": 23,
+          "final_status": "200",
+          "credentials_sent": true,
+          "digest_algorithm": "MD5",
+          "granted_expires": "3599",
+          "outcome": "registered"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 31,
+      "field": "sip.auth.username",
+      "value": "1001"
+    },
+    {
+      "frame": 32,
+      "field": "sip.Status-Code",
+      "value": "200"
+    },
+    {
+      "frame": 32,
+      "field": "sip.Contact",
+      "value": "<sip:1001@192.168.178.175:59651>;expires=3599"
+    },
+    {
+      "frame": 22,
+      "field": "sip.auth.username",
+      "value": "1000"
+    },
+    {
+      "frame": 23,
+      "field": "sip.Status-Code",
+      "value": "200"
+    },
+    {
+      "frame": 23,
+      "field": "sip.Contact",
+      "value": "<sip:1000@192.168.178.187:5060>;expires=3599"
+    }
+  ],
+  "interpretation": "AI interpretation: The registration finding indicates that both endpoint 1001 and endpoint 1000 ended with accepted 200 responses to credentialed REGISTER transactions. The finding does not establish that no stale nonce was used in every transaction; it reports the observed outcomes.",
+  "next_check": null
+}

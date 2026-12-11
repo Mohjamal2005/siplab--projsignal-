@@ -1,0 +1,11 @@
+﻿SIPLab evidence validator — report 'registration-admin-reregister' against registration-admin-reregister.evidence.tsv (26 rows)
+OK     schema: valid against report.schema.json
+OK     truth: verdict pass vs pass (correct); stage none vs none (correct)
+OK     truth: plan selects the expected skills
+ERROR  citation findings[0](01-registration).evidence[0]: frame 31 sip.auth.username is '"1001"', not '1001'
+ERROR  citation findings[0](01-registration).evidence[2]: frame 32 sip.Contact is '<sip:1001@192.168.178.178:58751>;expires=2283|<sip:1001@192.168.178.175:59651>;expires=3599', not '`sip:1001@192.168.178.175:59651`;expires=3599'
+ERROR  citation findings[0](01-registration).evidence[3]: frame 22 sip.auth.username is '"1000"', not '1000'
+ERROR  citation facts[0]: frame 31 sip.auth.username is '"1001"', not '1001'
+ERROR  citation facts[3]: frame 22 sip.auth.username is '"1000"', not '1000'
+ERROR  rule: facts differ from boot Block 3 — 1 missing, 1 extra item(s)
+RESULT FAIL — 6 error(s), 0 warning(s)
