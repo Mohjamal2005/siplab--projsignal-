@@ -1,0 +1,14 @@
+﻿SIPLab evidence validator — report 'c7-mobile-desktop' against c7-mobile-desktop.evidence.tsv (57 rows)
+OK     schema: valid against report.schema.json
+OK     rule: plan, findings, gaps, coverage, verdict 'pass', stage, and facts follow boot Block 3
+OK     truth: verdict pass vs pass (correct); stage none vs none (correct)
+OK     truth: plan selects the expected skills
+ERROR  citation findings[0](01-registration).evidence[0]: frame 32 sip.auth.username is '"1001"', not '1001'
+ERROR  citation findings[0](01-registration).evidence[3]: frame 24 sip.auth.username is '"1000"', not '1000'
+ERROR  citation findings[0](01-registration).evidence[5]: frame 25 sip.Contact is '<sip:1000@192.168.44.27:5060>;expires=2544|<sip:1000@172.20.10.2:5060>;expires=3599', not '`sip:1000@172.20.10.2:5060`;expires=3599'
+ERROR  citation findings[0](01-registration).evidence[7]: frame 6426 sip.auth.username is '"1002"', not '1002'
+ERROR  citation facts[0]: frame 32 sip.auth.username is '"1001"', not '1001'
+ERROR  citation facts[3]: frame 24 sip.auth.username is '"1000"', not '1000'
+ERROR  citation facts[5]: frame 25 sip.Contact is '<sip:1000@192.168.44.27:5060>;expires=2544|<sip:1000@172.20.10.2:5060>;expires=3599', not '`sip:1000@172.20.10.2:5060`;expires=3599'
+ERROR  citation facts[7]: frame 6426 sip.auth.username is '"1002"', not '1002'
+RESULT FAIL — 8 error(s), 0 warning(s)
