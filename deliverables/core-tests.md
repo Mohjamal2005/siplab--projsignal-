@@ -4,17 +4,12 @@
 
 | ID | Preconditions | Steps | Expected | Observed | Pass/Fail | Capture |
 | --- | --- | --- | --- | --- | --- | --- |
-| C7 | 1001 (Linphone iPhone, 172.20.10.5) and 1000 (Linphone Windows, 172.20.10.2) registered to Asterisk at 172.20.10.3; `direct_media=no`; capture running on the PBX | 1001 calls 1000, 1000 answers, ~30 s talk, 1001 hangs up, `pjsip show endpoints` | 200 + ACK and BYE/200 on both legs; RTP both ways; endpoints idle | Both parties heard each other; 200/ACK frames 50–52, 104; BYE/200 frames 6414–6420; 4 RTP streams (PCMU, 0 % loss); endpoints *Not in use* (screenshot ) | Pass | `c7-mobile-desktop` |
-
+| C7 | 1001 (Linphone iPhone, 172.20.10.5) and 1000 (Linphone Windows, 172.20.10.2) registered to Asterisk at 172.20.10.3; `direct_media=no`; capture running on the PBX | 1001 calls 1000, 1000 answers, ~30 s talk, 1001 hangs up, `pjsip show endpoints` | 200 + ACK and BYE/200 on both legs; RTP both ways; endpoints idle | Both parties heard each other; 200/ACK frames 50–52, 104; BYE/200 frames 6414–6420; 4 RTP streams (PCMU, 0 % loss); endpoints(screenshot ) | Pass | `c7-mobile-desktop` |
 | C8 | 1005 (Linphone iPhone, 172.20.10.5) and 1004 (Linphone iPhone, 172.20.10.4) registered to Asterisk at 172.20.10.3; capture running on the PBX | 1005 calls 1004, 1004 answers, ~15 s talk, 1005 hangs up | 200 + ACK and BYE/200 on both legs; RTP both ways | Both parties heard each other; 200 frames 46, 48; ACKs 47, 72; BYE/200 frames 3031–3037; 4 RTP streams (PCMU, 0 % loss) | Pass | `c9-mobile-mobile` |
-
-| C9 | All 6 users (1000–1005) configured | One call per user, see the C9 table below | Every user completes at least one voice session | All users have a completed call, see the C9 table below | Pass | `c7-mobile-desktop`, `c9-mobile-mobile`|
-
+| C9 | All 6 users (1000–1005) configured | One call per user, see the C9 table below | Every user completes at least one voice session | All users have a completed call, see the C9 table below | Pass | `c7-mobile-desktop`, `c9-mobile-mobile`, `c9-1002-1003` |
 | C10 | 1001 (Linphone iPhone, 192.168.178.175) and 1002 (Linphone Windows, 192.168.178.187) registered to Asterisk at 192.168.178.188; messaging context configured | 1001 sends "hey" to 1002, 1002 replies "hello" | MESSAGE accepted and relayed in both directions; text shown on the recipient | Both messages arrived. 1001→1002: MESSAGE 8, 202 9, relayed 10, 200 11. 1002→1001: MESSAGE 27, 202 28, relayed 29, 200 30 | Pass | `c10-messaging` |
-
 | C11 | Capture running before 1002 registers | Start Linphone for 1002 | REGISTER → 401 → REGISTER with credentials → 200 with granted expiry | 401 (frame 4), 200 OK with expires=3599 (frame 6); see *Registration* below | Pass | `c7-mobile-desktop` |
 | C12 | Same call as C7 | Same as C7 | INVITE with SDP offer, 200 with SDP answer, ACK, BYE/200 on both legs | Offer frame 44, answers frames 50 and 52, ACKs 51 and 104, BYE/200 6414–6420; see *Call setup and teardown* below | Pass | `c7-mobile-desktop` |
-
 | C13 | 1001 registered (Linphone iPhone, 172.20.10.4); 1005 configured but not registered | 1001 calls 1005 | PBX rejects the INVITE; no client is contacted | iPhone ended the call; INVITE (frame 49) answered by the PBX with 404 Not Found + Reason Q.850 cause 3 (frame 51), ACKed (52) | Pass | `c13-unregistered-callee` |
 
 ### C9 — one voice session per configured user
@@ -23,8 +18,8 @@
 | --- | --- | --- | --- | --- |
 | 1000 | Linphone Windows | 1001 | `c7-mobile-desktop` | yes |
 | 1001 | Linphone iPhone | 1000 | `c7-mobile-desktop` | yes |
-| 1002 | <device> | 1003 | `c9-mobile-mobile` | yes |
-| 1003 | <device> | 1002 | `c9-mobile-mobile`| yes |
+| 1002 | Linphone Windows | 1003 | `c9-1002-1003` | yes |
+| 1003 | Linphone iPhone | 1002 | `c9-1002-1003` | yes |
 | 1004 | Linphone iPhone | 1005 | `c9-mobile-mobile` | yes |
 | 1005 | Linphone iPhone | 1004 | `c9-mobile-mobile` | yes |
 
@@ -110,6 +105,6 @@ Capture `c13-unregistered-callee`: 1001 (172.20.10.4) calls 1005, which is confi
 
 - **Who rejected it:** the PBX. Frame 51 carries `Server: Asterisk`, and no INVITE leaves the PBX towards any client. The PBX found no registered contact for 1005, so it could not route the call.
 - **Response code:** 404 Not Found is a 4xx client-error class response: the request cannot be completed at the requested address (RFC 3261 §21.4.5). 404 is Asterisk's configured response for an endpoint that is unknown or not registered; other PBXs would answer 480 Temporarily Unavailable.
-- **Cause:** `Reason: Q.850;cause=3` ("no route to destination", RFC 3326). RFC 3398 §8.2.6.1 maps 404 to Q.850 causes 1, 2 and 3, so a PSTN gateway would release the call with an ISUP REL carrying cause 3.
+- **Cause:** `Reason: Q.850;cause=3` ("no route to destination", RFC 3326). The RFC 3398 §8.2.6.1 table maps 404 to cause 1 ("unallocated number"), but a Reason header states the cause directly and is preferred, so a PSTN gateway would release the call with an ISUP REL carrying cause 3.
 - **Comparison:** a call to 1006, a number with no endpoint at all (frames 31–37), gets the same 404 with cause 3. This PBX answers an unregistered user and a non-existent number the same way.
 - **Other rejection in the same capture (frames 39–45):** the iPhone's first INVITE offered only encrypted media (`RTP/SAVP`). Asterisk isn't configured for SRTP, so it answered **488 Not Acceptable Here** (RFC 3261 §21.4.26), and Linphone retried with plain RTP (frame 46). This is a media-negotiation rejection, not a routing one.
