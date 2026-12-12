@@ -1,0 +1,129 @@
+{
+  "test_id": "callee-declined-interworking",
+  "overall_verdict": "pass",
+  "overall_failure_stage": "none",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "The interworking skill mapped all observed in-scope INVITE failures to Q.850 causes.",
+  "plan": [
+    "08-isup-cause-mapping"
+  ],
+  "findings": [
+    {
+      "skill": "08-isup-cause-mapping",
+      "test_id": "callee-declined-interworking",
+      "summary": "Mapped the INVITE failures to Q.850 causes, including decline and the caller relay.",
+      "verdict": "pass",
+      "failure_stage": "none",
+      "confidence": 0.7,
+      "evidence": [
+        {
+          "frame": 26,
+          "field": "sip.Status-Code",
+          "value": "488"
+        },
+        {
+          "frame": 37,
+          "field": "sip.Status-Code",
+          "value": "603"
+        },
+        {
+          "frame": 39,
+          "field": "sip.Status-Code",
+          "value": "403"
+        },
+        {
+          "frame": 39,
+          "field": "sip.Reason",
+          "value": "Q.850;cause=21"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3398 §8.2.6.1",
+        "RFC 3398 §8.2.6",
+        "RFC 3326 §2",
+        "ITU-T Q.850"
+      ],
+      "next_check": null,
+      "rationale": "Frame 26 has status 488 on leg 172.20.10.3 → 172.20.10.4 and no Reason header; the RFC 3398 Warning default is table cause 31, and the chosen cause is 31 (Normal, unspecified) from rfc3398_warning_default. A PSTN gateway would send cause 31 in the ISUP REL message. Frame 37 has status 603 on leg 172.20.10.5 → 172.20.10.3 and no Reason header; the table cause is 21, and the chosen cause is 21 (Call rejected) from rfc3398_table. A PSTN gateway would send cause 21 in the ISUP REL message. Frame 39 has status 403 on leg 172.20.10.3 → 172.20.10.4 with Reason Q.850;cause=21; the table cause is 21, and the chosen cause is 21 (Call rejected) from reason_header. A PSTN gateway would send cause 21 in the ISUP REL message. Frame 22 and frame 29 are 401 digest challenges because later INVITE attempts use higher CSeq numbers, so they were not mapped. Retransmitted or challenge-only response rows were not duplicated as separate failures. No 300-series response or 487 mapping applies.",
+      "cause_mappings": [
+        {
+          "call_id": "zdY46SS2Xp",
+          "cseq": "21",
+          "frame": 26,
+          "frames": [
+            26
+          ],
+          "leg": "172.20.10.3 → 172.20.10.4",
+          "status": "488",
+          "reason": null,
+          "reason_cause": null,
+          "table_cause": 31,
+          "q850_cause": 31,
+          "q850_name": "Normal, unspecified",
+          "source": "rfc3398_warning_default",
+          "isup_message": "REL"
+        },
+        {
+          "call_id": "9492",
+          "cseq": "21",
+          "frame": 37,
+          "frames": [
+            37
+          ],
+          "leg": "172.20.10.5 → 172.20.10.3",
+          "status": "603",
+          "reason": null,
+          "reason_cause": null,
+          "table_cause": 21,
+          "q850_cause": 21,
+          "q850_name": "Call rejected",
+          "source": "rfc3398_table",
+          "isup_message": "REL"
+        },
+        {
+          "call_id": "21",
+          "cseq": "21",
+          "frame": 39,
+          "frames": [
+            39
+          ],
+          "leg": "172.20.10.3 → 172.20.10.4",
+          "status": "403",
+          "reason": "Q.850;cause=21",
+          "reason_cause": 21,
+          "table_cause": 21,
+          "q850_cause": 21,
+          "q850_name": "Call rejected",
+          "source": "reason_header",
+          "isup_message": "REL"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 26,
+      "field": "sip.Status-Code",
+      "value": "488"
+    },
+    {
+      "frame": 37,
+      "field": "sip.Status-Code",
+      "value": "603"
+    },
+    {
+      "frame": 39,
+      "field": "sip.Status-Code",
+      "value": "403"
+    },
+    {
+      "frame": 39,
+      "field": "sip.Reason",
+      "value": "Q.850;cause=21"
+    }
+  ],
+  "interpretation": "AI interpretation: The declined call had a callee-leg 603 mapped to Q.850 cause 21 and a caller-leg 403 carrying the same Reason cause. The earlier 488 on an INVITE attempt was mapped using the Warning default to cause 31.",
+  "next_check": null
+}
