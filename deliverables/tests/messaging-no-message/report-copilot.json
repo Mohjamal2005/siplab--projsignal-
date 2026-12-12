@@ -1,0 +1,32 @@
+{
+  "test_id": "messaging-no-message",
+  "overall_verdict": "insufficient_evidence",
+  "overall_failure_stage": "unknown",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Messaging evidence is absent, so delivery cannot be determined.",
+  "plan": [
+    "04-messaging"
+  ],
+  "findings": [
+    {
+      "skill": "04-messaging",
+      "test_id": "messaging-no-message",
+      "summary": "No MESSAGE transactions are present, so text message delivery cannot be decided.",
+      "verdict": "insufficient_evidence",
+      "failure_stage": "unknown",
+      "confidence": 0.6,
+      "evidence": [],
+      "rfc_ref": [
+        "RFC 3428 §4"
+      ],
+      "next_check": "Repeat the test and send a plain text message between the users under test.",
+      "rationale": "The evidence table contains no MESSAGE requests or responses for the messaging users 1002 and 1003. RFC 3428 delivery assessment requires sender-side MESSAGE evidence and, for two-hop delivery, matching recipient-side evidence and final responses. No user message is present, so delivery, relay, and sender outcomes cannot be determined.",
+      "messages": []
+    }
+  ],
+  "conflicts": [],
+  "facts": [],
+  "interpretation": "AI interpretation: The messaging skill found no MESSAGE transactions for users 1002 and 1003, despite the test intended to evaluate text-message delivery.",
+  "next_check": "Repeat the test and send a plain text message between the users under test."
+}
