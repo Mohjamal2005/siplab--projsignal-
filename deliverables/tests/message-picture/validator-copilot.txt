@@ -1,0 +1,8 @@
+﻿SIPLab evidence validator — report 'message-picture' against message-picture.evidence.tsv (12 rows)
+OK     schema: valid against report.schema.json
+OK     rule: plan, findings, gaps, coverage, verdict 'fail', stage, and facts follow boot Block 3
+OK     truth: verdict fail vs fail (correct); stage messaging vs messaging (correct)
+OK     truth: plan selects the expected skills
+ERROR  citation findings[0](04-messaging).evidence[1]: frame 21 sip.auth.username is '"1004"', not '1004'
+ERROR  citation facts[1]: frame 21 sip.auth.username is '"1004"', not '1004'
+RESULT FAIL — 2 error(s), 0 warning(s)
