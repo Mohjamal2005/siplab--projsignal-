@@ -1,0 +1,33 @@
+{
+  "test_id": "call-no-invite",
+  "overall_verdict": "insufficient_evidence",
+  "overall_failure_stage": "unknown",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Call setup could not be assessed because the evidence contained no INVITE transactions.",
+  "plan": [
+    "02-call-flow"
+  ],
+  "findings": [
+    {
+      "skill": "02-call-flow",
+      "test_id": "call-no-invite",
+      "summary": "No INVITE or call-setup signaling was present for the 1001 to 1000 call pair.",
+      "verdict": "insufficient_evidence",
+      "failure_stage": "unknown",
+      "confidence": 0.6,
+      "evidence": [],
+      "rfc_ref": [
+        "RFC 3261 §13"
+      ],
+      "next_check": "Restart the capture before placing the call from 1001 to 1000.",
+      "rationale": "Pair 1001 to 1000 had no initial INVITE request or INVITE final response in the evidence table; only REGISTER and PUBLISH signaling was observed. Call setup could not be decided without INVITE evidence.",
+      "call_legs": [],
+      "call_outcome": "not_observed"
+    }
+  ],
+  "conflicts": [],
+  "facts": [],
+  "interpretation": "AI interpretation: The call-flow finding could not determine whether the call was answered or ended because no INVITE signaling was captured.",
+  "next_check": "Restart the capture before placing the call from 1001 to 1000."
+}
