@@ -4,7 +4,7 @@
   "overall_failure_stage": "none",
   "coverage": "complete",
   "gaps": [],
-  "summary": "Both plain-text messages were accepted and delivered through the PBX.",
+  "summary": "Both text-message exchanges between 1001 and 1002 were delivered successfully.",
   "plan": [
     "04-messaging"
   ],
@@ -12,7 +12,7 @@
     {
       "skill": "04-messaging",
       "test_id": "c10-messaging",
-      "summary": "Both plain-text messages were accepted and delivered through the PBX.",
+      "summary": "Both text/plain user messages were delivered successfully in both directions.",
       "verdict": "pass",
       "failure_stage": "none",
       "confidence": 0.9,
@@ -65,13 +65,13 @@
         "RFC 3261 §21.4.13"
       ],
       "next_check": null,
-      "rationale": "Frame 6 and credentialed retry frame 8 sent text/plain from 1001 to 1002, frame 7 challenged authentication, frame 9 returned 202, relay frame 10 reached 1002, and frame 11 returned 200. This is the expected sender acceptance followed by recipient delivery behavior. Frame 25 and credentialed retry frame 27 sent text/plain from 1002 to 1001, frame 26 challenged authentication, frame 28 returned 202, relay frame 29 reached 1001, and frame 30 returned 200. This is the expected sender acceptance followed by recipient delivery behavior. Auxiliary is-composing and delivery-notification messages were answered 415 at frames 5, 15, 19, 23, 34, and 38 and are not failures of text-message delivery.",
+      "rationale": "User message frame 6, text/plain from 1001 to 1002, used credentialed retry frame 8 after challenge frame 7 and received final 202 at frame 9; it was relayed at frame 10 and the recipient returned 200 at frame 11. User message frame 25, text/plain from 1002 to 1001, used credentialed retry frame 27 after challenge frame 26 and received final 202 at frame 28; it was relayed at frame 29 and the recipient returned 200 at frame 30. Expected behavior is acceptance by the PBX and relay to the recipient with a final success response. Status notifications at frames 2, 12, 16, 20, 31, and 35 received 415 responses and do not decide the verdict. Suspected cause: the PBX messaging context relays text/plain and rejects the is-composing and IMDN body types.",
       "messages": [
         {
           "call_id": "FbjUZb3oJ~",
           "sender": "1001",
           "recipient": "1002",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "application/im-iscomposing+xml",
           "content_length": "207",
           "request_frames": [
@@ -93,7 +93,7 @@
           "call_id": "QHb7UznG1Y",
           "sender": "1001",
           "recipient": "1002",
-          "kind": "text",
+          "kind": "user",
           "content_type": "text/plain",
           "content_length": "3",
           "request_frames": [
@@ -115,7 +115,7 @@
           "call_id": "HHY1UEN~Jt",
           "sender": "1002",
           "recipient": "1001",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "message/imdn+xml",
           "content_length": "200",
           "request_frames": [
@@ -137,7 +137,7 @@
           "call_id": "va6oV4StK8",
           "sender": "1002",
           "recipient": "1001",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "message/imdn+xml",
           "content_length": "200",
           "request_frames": [
@@ -159,7 +159,7 @@
           "call_id": "dGkgnU0rRJ",
           "sender": "1002",
           "recipient": "1001",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "application/im-iscomposing+xml",
           "content_length": "207",
           "request_frames": [
@@ -181,7 +181,7 @@
           "call_id": "Hl4nxHl-ES",
           "sender": "1002",
           "recipient": "1001",
-          "kind": "text",
+          "kind": "user",
           "content_type": "text/plain",
           "content_length": "5",
           "request_frames": [
@@ -203,7 +203,7 @@
           "call_id": "3JUCTsNTyX",
           "sender": "1001",
           "recipient": "1002",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "message/imdn+xml",
           "content_length": "202",
           "request_frames": [
@@ -225,7 +225,7 @@
           "call_id": "Pz5-voW21a",
           "sender": "1001",
           "recipient": "1002",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "message/imdn+xml",
           "content_length": "202",
           "request_frames": [
@@ -289,6 +289,6 @@
       "value": "200"
     }
   ],
-  "interpretation": "AI interpretation: Both plain-text messages were delivered through the PBX, with sender-side 202 responses and recipient-side 200 responses.",
+  "interpretation": "AI interpretation: The messaging skill found that both text/plain messages were accepted and relayed successfully, with recipient-side 200 responses.",
   "next_check": null
 }

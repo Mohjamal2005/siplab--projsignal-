@@ -1,30 +1,23 @@
- ▐▛███▛█   Claude Code v2.1.341
+ ▐▛███▛█   Claude Code v2.1.346
 ▝▜██████▀  Opus 5.5 · Claude Pro
  ▝▝   ▝▝   ~\OneDrive\Documents\edu-siplab\deliverables\corpus
 
-▎ [✻] [✻] [✻] · Share Claude Code and earn $10 in usage credits · /passes
-
-❯ /clear                                                                        
 
 ❯ /siplab-init                                                                  
 
-  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+  Read 3 files (ctrl+o to expand)
 
 ● SIP Test Engineer orchestrator loaded — waiting for boot.
   SIPLab boot loaded — waiting for catalogue.
   Catalogue registered, 10 skills available — ready for test case.
 
-✻ Crunched for 8s · done 7:33 PM
+✻ Churned for 4s · done 7:18 PM
 
 ❯ /siplab-test deliverables/corpus c10-messaging                                
 
   Ran 1 shell command (ctrl+o to expand)
 
-● I built the test message for c10-messaging from its test case and evidence
-  table, copied exactly as they are. There's no RTP STREAMS block because this
-  test has no RTP streams file. Paste the block below as your next message.
-
-  TEST CASE
+● TEST CASE
   # Test case (AI input) — schema: siplab/schema/test-case.schema.json
   test_id: c10-messaging
   title: Users 1001 and 1002 exchange instant messages in both directions
@@ -354,7 +347,7 @@
      REGISTER        z9hG4bK.n04b7oxLk       0                                 
                                                0
 
-✻ Sautéed for 1m 8s · done 7:35 PM
+✻ Baked for 1m 9s · done 7:19 PM
 
 ❯ Use the TEST CASE and EVIDENCE TABLE block in your previous reply, exactly as 
   printed, as my test message.                                                  
@@ -366,24 +359,23 @@
   - Focus tags: messaging
   - Evidence rows: 40
   - RTP STREAMS block: not present
-  - SIP methods present: MESSAGE, REGISTER
-  - Status codes present: 401, 415, 202, 200
+  - SIP methods: MESSAGE, REGISTER
+  - Status codes: 200, 202, 401, 415
 
   Steps
-  1. #4 — 04-messaging — Instant Messaging — selected by focus tag messaging —
-     status implemented — paste skills/04-messaging/SKILL.md
+  1. #4, 04-messaging, Instant Messaging. Selected by focus tag messaging.
+     Status: implemented. Prompt file: skills/04-messaging/SKILL.md
 
   Not planned
-  - REGISTER rows (frames 40, 41, 42, 43): no focus tag covers them. Skill #1
-    01-registration (Registration & Authentication, focus tag registration)
-    would cover them.
+  - REGISTER rows are present without the focus tag registration. Skill #1
+    (01-registration, Registration & Authentication) would cover them.
 
   Expected gaps
   - none
 
   Approve (a) / Revise (r) / Abort (x)?
 
-✻ Crunched for 5s · done 7:35 PM
+✻ Crunched for 3s · done 7:20 PM
 
 ❯ a                                                                             
 
@@ -394,7 +386,7 @@
   frontmatter), then type next.
   The skill reads the test message of test c10-messaging above.
 
-✻ Cooked for 1s · done 7:35 PM
+✻ Baked for 1s · done 7:20 PM
 
 ❯                                                                               
   # Skill: 04-messaging                                                         
@@ -408,7 +400,7 @@
                                                                                 
   ## Purpose                                                                    
                                                                                 
-  Decide whether every text message exchanged between the messaging users under 
+  Decide whether every user message exchanged between the messaging users under 
   test was delivered, using only the MESSAGE transactions in the evidence       
   table.                                                                        
   A PBX such as Asterisk relays a message in two hops: it answers the sender's  
@@ -417,9 +409,10 @@
   registered contact. Delivery is judged on the PBX→recipient hop; the sender's 
   `202` alone does not prove delivery. A digest challenge (`401`/`407`)         
   followed by                                                                   
-  a credentialed retry is a normal step, and non-text bodies such as            
-  is-composing                                                                  
-  indicators or delivery notifications do not decide the verdict.               
+  a credentialed retry is a normal step. Status notifications — typing          
+  indicators (is-composing) and delivery or read notifications (IMDN) — do not  
+  decide the verdict; every other message, text or other content such as a      
+  picture, is a user message, and a PBX that refuses it (e.g. `415`) fails it.  
                                                                                 
   ---                                                                           
                                                                                 
@@ -464,19 +457,9 @@
   paste>"}`.                                                                    
   If item 4 fails, return a finding with verdict `insufficient_evidence`,       
   failure stage `unknown`, and the missing column names in `rationale`. Never   
-  proceed from training knowledge alone.                                        
-                                                                                
-  ---                                                                           
-                                                                                
-  ## Inputs (schema)                                                            
-                                                                                
-  | Parameter | Required | Schema | Default | Notes |                           
-  | --- | --- | --- | --- | --- |                                               
-  | `test_case.test_id` | **REQUIRED** |                                        
-  ──── (118 lines hidden) ───────────────────────────────────────────────────── 
-  me": 8, "field": "sip.Content-Type", "value": "text/plain"},                  
-      {"frame": 9, "field": "sip.Status-Code", "value": "202"},                 
-      {"frame": 10, "field": "sip.Method", "value": "MESSAGE"},                 
+  proceed from training knowledge alo                                           
+  ──── (129 lines hidden) ───────────────────────────────────────────────────── 
+  E"},                                                                          
       {"frame": 11, "field": "sip.Status-Code", "value": "200"}                 
     ],                                                                          
     "rfc_ref": ["RFC 3428 §4", "RFC 3428 §7", "RFC 3261 §22.2"],                
@@ -487,7 +470,7 @@
         "call_id": "<Call-ID>",                                                 
         "sender": "1001",                                                       
         "recipient": "1002",                                                    
-        "kind": "text",                                                         
+        "kind": "user",                                                         
         "content_type": "text/plain",                                           
         "content_length": "3",                                                  
         "request_frames": [6, 8],                                               
@@ -516,12 +499,15 @@
   |                                                                             
   | `failure_stage` consistent with `verdict` | `none` iff `pass` | Correct the 
   stage |                                                                       
-  | Decisive items cited | ≥ 1 per text message for `pass` / `fail` | Cite      
+  | Decisive items cited | ≥ 1 per user message for `pass` / `fail` | Cite      
   them, or return `insufficient_evidence` |                                     
   | Delivery judged on the recipient hop | 0 `delivered` outcomes without a     
   relay `2xx` | Re-apply step 7 |                                               
-  | Auxiliary bodies never decide | 0 failures caused by a response to a        
-  non-text body | Re-apply step 5 |                                             
+  | Status notifications never decide | 0 failures caused by a response to an   
+  is-composing or IMDN body | Re-apply step 5 |                                 
+  | Non-text user messages judged | a `415` to a user message that is not a     
+  status notification is `fail` / `messaging`, naming its content type |        
+  Re-apply step 5 |                                                             
   | Body never cited or acted on | 0 evidence items from `sip.msg_body`; body   
   text quoted only inside a boot P1 note | Remove them |                        
   | Worksheet section F4 | every check passes in both environments | Revise the 
@@ -547,9 +533,8 @@
 ● {
     "skill": "04-messaging",
     "test_id": "c10-messaging",
-    "summary": "Both text messages (1001→1002 and 1002→1001) were accepted with 
-  202 and delivered on the PBX relay hop with 200; auxiliary bodies were 
-  answered 415.",
+    "summary": "Both text messages, 1001 to 1002 and 1002 to 1001, were accepted
+  with 202, relayed by the PBX, and answered 200 by the recipient.",
     "verdict": "pass",
     "failure_stage": "none",
     "confidence": 0.9,
@@ -563,79 +548,166 @@
       {"frame": 29, "field": "sip.Method", "value": "MESSAGE"},
       {"frame": 30, "field": "sip.Status-Code", "value": "200"}
     ],
-    "rfc_ref": ["RFC 3428 §4", "RFC 3428 §7", "RFC 3261 §22.2", "RFC 3261 
+    "rfc_ref": ["RFC 3428 §4", "RFC 3428 §7", "RFC 3261 §22.2", "RFC 3261
   §21.4.13"],
     "next_check": null,
-    "rationale": "Text message 1 (1001→1002, text/plain, length 3, Call-ID 
-  QHb7UznG1Y): sender-side request frame 6 from 192.168.178.175 was challenged 
-  with 401 in frame 7, the credentialed retry frame 8 was answered 202 in frame 
-  9; the PBX relayed it as a new request, frame 10 
-  (192.168.178.188→192.168.178.187, Call-ID 
-  4c66984e-3060-4016-8801-c07c8417a066, text/plain, length 3), which the 
-  recipient answered 200 in frame 11. Text message 2 (1002→1001, text/plain, 
-  length 5, Call-ID Hl4nxHl-ES): sender-side request frame 25 from 
-  192.168.178.187 was challenged with 401 in frame 26, the credentialed retry 
-  frame 27 was answered 202 in frame 28; the relay, frame 29 
-  (192.168.178.188→192.168.178.175, Call-ID 
-  ed9c47d3-6910-4748-b1b2-a947666120ac, text/plain, length 5), was answered 200 
-  in frame 30. Expected behavior: the PBX accepts each MESSAGE after the digest 
-  challenge (RFC 3428 §4, §7) and relays it in a second hop to the recipient's 
-  registered contact, and the recipient answers the relayed MESSAGE with 2xx; 
-  both text messages meet this, so both are delivered. The PBX notes describe 
-  the relay policy: \"The messaging context relays text/plain bodies only; other
-  body types (is-composing, delivery notifications) are answered with 415.\" 
-  The six auxiliary messages (application/im-iscomposing+xml in frames 2/4 and 
-  20/22, message/imdn+xml in frames 12/14, 16/18, 31/33 and 35/37) were each 
-  challenged with 401 and then answered 415 (frames 5, 15, 19, 23, 34, 38), as 
-  that policy states; they are not counted as failures. The REGISTER rows 
-  (frames 40–43) are outside this skill's scope.",
+    "rationale": "User message 1001 to 1002 (text/plain, length 3): the first
+  request (frame 6) was challenged with 401 (frame 7), the credentialed retry
+  (frame 8) was accepted with 202 (frame 9); the PBX relayed it to 1002 as a new
+  MESSAGE with its own Call-ID (frame 10), which 1002 answered with 200 (frame
+  11). User message 1002 to 1001 (text/plain, length 5): the first request
+  (frame 25) was challenged with 401 (frame 26), the credentialed retry (frame
+  27) was accepted with 202 (frame 28); the PBX relayed it to 1001 (frame 29),
+  which 1001 answered with 200 (frame 30). Expected behavior: a 401 challenge
+  followed by a credentialed retry is a normal step, a 202 only confirms
+  acceptance by the PBX, and delivery is shown by a 2xx from the recipient to
+  the relayed MESSAGE; both user messages meet this. The six status
+  notifications (is-composing in frames 2-5 and 20-23, IMDN in frames 12-15,
+  16-19, 31-34 and 35-38) were each challenged with 401 and then answered 415;
+  they are not counted as failures, and the test case notes state: "The
+  messaging context relays text/plain bodies only; other body types
+  (is-composing, delivery notifications) are answered with 415."",
     "messages": [
-      {"call_id": "FbjUZb3oJ~", "sender": "1001", "recipient": "1002", "kind":
-  "auxiliary", "content_type": "application/im-iscomposing+xml",
-  "content_length": "207", "request_frames": [2, 4], "challenge_frames": [3],
-  "final_frame": 5, "final_status": "415", "relay_call_id": null, "relay_frame":
-  null, "relay_final_frame": null, "relay_final_status": null, "outcome":
-  "rejected"},
-      {"call_id": "QHb7UznG1Y", "sender": "1001", "recipient": "1002", "kind":
-  "text", "content_type": "text/plain", "content_length": "3", "request_frames":
-  [6, 8], "challenge_frames": [7], "final_frame": 9, "final_status": "202",
-  "relay_call_id": "4c66984e-3060-4016-8801-c07c8417a066", "relay_frame": 10,
-  "relay_final_frame": 11, "relay_final_status": "200", "outcome": "delivered"},
-      {"call_id": "HHY1UEN~Jt", "sender": "1002", "recipient": "1001", "kind":
-  "auxiliary", "content_type": "message/imdn+xml", "content_length": "200",
-  "request_frames": [12, 14], "challenge_frames": [13], "final_frame": 15,
-  "final_status": "415", "relay_call_id": null, "relay_frame": null,
-  "relay_final_frame": null, "relay_final_status": null, "outcome": "rejected"},
-      {"call_id": "va6oV4StK8", "sender": "1002", "recipient": "1001", "kind":
-  "auxiliary", "content_type": "message/imdn+xml", "content_length": "200",
-  "request_frames": [16, 18], "challenge_frames": [17], "final_frame": 19,
-  "final_status": "415", "relay_call_id": null, "relay_frame": null,
-  "relay_final_frame": null, "relay_final_status": null, "outcome": "rejected"},
-      {"call_id": "dGkgnU0rRJ", "sender": "1002", "recipient": "1001", "kind":
-  "auxiliary", "content_type": "application/im-iscomposing+xml",
-  "content_length": "207", "request_frames": [20, 22], "challenge_frames": [21],
-  "final_frame": 23, "final_status": "415", "relay_call_id": null,
-  "relay_frame": null, "relay_final_frame": null, "relay_final_status": null,
-  "outcome": "rejected"},
-      {"call_id": "Hl4nxHl-ES", "sender": "1002", "recipient": "1001", "kind":
-  "text", "content_type": "text/plain", "content_length": "5", "request_frames":
-  [25, 27], "challenge_frames": [26], "final_frame": 28, "final_status": "202",
-  "relay_call_id": "ed9c47d3-6910-4748-b1b2-a947666120ac", "relay_frame": 29,
-  "relay_final_frame": 30, "relay_final_status": "200", "outcome": "delivered"},
-      {"call_id": "3JUCTsNTyX", "sender": "1001", "recipient": "1002", "kind":
-  "auxiliary", "content_type": "message/imdn+xml", "content_length": "202",
-  "request_frames": [31, 33], "challenge_frames": [32], "final_frame": 34,
-  "final_status": "415", "relay_call_id": null, "relay_frame": null,
-  "relay_final_frame": null, "relay_final_status": null, "outcome": "rejected"},
-      {"call_id": "Pz5-voW21a", "sender": "1001", "recipient": "1002", "kind":
-  "auxiliary", "content_type": "message/imdn+xml", "content_length": "202",
-  "request_frames": [35, 37], "challenge_frames": [36], "final_frame": 38,
-  "final_status": "415", "relay_call_id": null, "relay_frame": null,
-  "relay_final_frame": null, "relay_final_status": null, "outcome": "rejected"}
+      {
+        "call_id": "FbjUZb3oJ~",
+        "sender": "1001",
+        "recipient": "1002",
+        "kind": "status",
+        "content_type": "application/im-iscomposing+xml",
+        "content_length": "207",
+        "request_frames": [2, 4],
+        "challenge_frames": [3],
+        "final_frame": 5,
+        "final_status": "415",
+        "relay_call_id": null,
+        "relay_frame": null,
+        "relay_final_frame": null,
+        "relay_final_status": null,
+        "outcome": "rejected"
+      },
+      {
+        "call_id": "QHb7UznG1Y",
+        "sender": "1001",
+        "recipient": "1002",
+        "kind": "user",
+        "content_type": "text/plain",
+        "content_length": "3",
+        "request_frames": [6, 8],
+        "challenge_frames": [7],
+        "final_frame": 9,
+        "final_status": "202",
+        "relay_call_id": "4c66984e-3060-4016-8801-c07c8417a066",
+        "relay_frame": 10,
+        "relay_final_frame": 11,
+        "relay_final_status": "200",
+        "outcome": "delivered"
+      },
+      {
+        "call_id": "HHY1UEN~Jt",
+        "sender": "1002",
+        "recipient": "1001",
+        "kind": "status",
+        "content_type": "message/imdn+xml",
+        "content_length": "200",
+        "request_frames": [12, 14],
+        "challenge_frames": [13],
+        "final_frame": 15,
+        "final_status": "415",
+        "relay_call_id": null,
+        "relay_frame": null,
+        "relay_final_frame": null,
+        "relay_final_status": null,
+        "outcome": "rejected"
+      },
+      {
+        "call_id": "va6oV4StK8",
+        "sender": "1002",
+        "recipient": "1001",
+        "kind": "status",
+        "content_type": "message/imdn+xml",
+        "content_length": "200",
+        "request_frames": [16, 18],
+        "challenge_frames": [17],
+        "final_frame": 19,
+        "final_status": "415",
+        "relay_call_id": null,
+        "relay_frame": null,
+        "relay_final_frame": null,
+        "relay_final_status": null,
+        "outcome": "rejected"
+      },
+      {
+        "call_id": "dGkgnU0rRJ",
+        "sender": "1002",
+        "recipient": "1001",
+        "kind": "status",
+        "content_type": "application/im-iscomposing+xml",
+        "content_length": "207",
+        "request_frames": [20, 22],
+        "challenge_frames": [21],
+        "final_frame": 23,
+        "final_status": "415",
+        "relay_call_id": null,
+        "relay_frame": null,
+        "relay_final_frame": null,
+        "relay_final_status": null,
+        "outcome": "rejected"
+      },
+      {
+        "call_id": "Hl4nxHl-ES",
+        "sender": "1002",
+        "recipient": "1001",
+        "kind": "user",
+        "content_type": "text/plain",
+        "content_length": "5",
+        "request_frames": [25, 27],
+        "challenge_frames": [26],
+        "final_frame": 28,
+        "final_status": "202",
+        "relay_call_id": "ed9c47d3-6910-4748-b1b2-a947666120ac",
+        "relay_frame": 29,
+        "relay_final_frame": 30,
+        "relay_final_status": "200",
+        "outcome": "delivered"
+      },
+      {
+        "call_id": "3JUCTsNTyX",
+        "sender": "1001",
+        "recipient": "1002",
+        "kind": "status",
+        "content_type": "message/imdn+xml",
+        "content_length": "202",
+        "request_frames": [31, 33],
+        "challenge_frames": [32],
+        "final_frame": 34,
+        "final_status": "415",
+        "relay_call_id": null,
+        "relay_frame": null,
+        "relay_final_frame": null,
+        "relay_final_status": null,
+        "outcome": "rejected"
+      },
+      {
+        "call_id": "Pz5-voW21a",
+        "sender": "1001",
+        "recipient": "1002",
+        "kind": "status",
+        "content_type": "message/imdn+xml",
+        "content_length": "202",
+        "request_frames": [35, 37],
+        "challenge_frames": [36],
+        "final_frame": 38,
+        "final_status": "415",
+        "relay_call_id": null,
+        "relay_frame": null,
+        "relay_final_frame": null,
+        "relay_final_status": null,
+        "outcome": "rejected"
+      }
     ]
   }
 
-✻ Brewed for 30s · done 7:36 PM
+✻ Brewed for 19s · done 7:20 PM
 
 ❯ next                                                                          
 
@@ -647,17 +719,15 @@
     "overall_failure_stage": "none",
     "coverage": "complete",
     "gaps": [],
-    "summary": "Pass: both text messages, 1001→1002 and 1002→1001, were accepted
-  by the PBX with 202 and delivered on the relay hop with 200; coverage 
-  complete.",
+    "summary": "Both text messages between 1001 and 1002 were accepted by the 
+  PBX, relayed, and answered 200 by the recipient.",
     "plan": ["04-messaging"],
     "findings": [
       {
         "skill": "04-messaging",
         "test_id": "c10-messaging",
-        "summary": "Both text messages (1001→1002 and 1002→1001) were accepted 
-  with 202 and delivered on the PBX relay hop with 200; auxiliary bodies were 
-  answered 415.",
+        "summary": "Both text messages, 1001 to 1002 and 1002 to 1001, were 
+  accepted with 202, relayed by the PBX, and answered 200 by the recipient.",
         "verdict": "pass",
         "failure_stage": "none",
         "confidence": 0.9,
@@ -674,74 +744,159 @@
         "rfc_ref": ["RFC 3428 §4", "RFC 3428 §7", "RFC 3261 §22.2", "RFC 3261 
   §21.4.13"],
         "next_check": null,
-        "rationale": "Text message 1 (1001→1002, text/plain, length 3, Call-ID 
-  QHb7UznG1Y): sender-side request frame 6 from 192.168.178.175 was challenged 
-  with 401 in frame 7, the credentialed retry frame 8 was answered 202 in frame 
-  9; the PBX relayed it as a new request, frame 10 
-  (192.168.178.188→192.168.178.187, Call-ID 
-  4c66984e-3060-4016-8801-c07c8417a066, text/plain, length 3), which the 
-  recipient answered 200 in frame 11. Text message 2 (1002→1001, text/plain, 
-  length 5, Call-ID Hl4nxHl-ES): sender-side request frame 25 from 
-  192.168.178.187 was challenged with 401 in frame 26, the credentialed retry 
-  frame 27 was answered 202 in frame 28; the relay, frame 29 
-  (192.168.178.188→192.168.178.175, Call-ID 
-  ed9c47d3-6910-4748-b1b2-a947666120ac, text/plain, length 5), was answered 200 
-  in frame 30. Expected behavior: the PBX accepts each MESSAGE after the digest 
-  challenge (RFC 3428 §4, §7) and relays it in a second hop to the recipient's 
-  registered contact, and the recipient answers the relayed MESSAGE with 2xx; 
-  both text messages meet this, so both are delivered. The PBX notes describe 
-  the relay policy: \"The messaging context relays text/plain bodies only; other
-  body types (is-composing, delivery notifications) are answered with 415.\" 
-  The six auxiliary messages (application/im-iscomposing+xml in frames 2/4 and 
-  20/22, message/imdn+xml in frames 12/14, 16/18, 31/33 and 35/37) were each 
-  challenged with 401 and then answered 415 (frames 5, 15, 19, 23, 34, 38), as 
-  that policy states; they are not counted as failures. The REGISTER rows 
-  (frames 40–43) are outside this skill's scope.",
+        "rationale": "User message 1001 to 1002 (text/plain, length 3): the 
+  first request (frame 6) was challenged with 401 (frame 7), the credentialed 
+  retry (frame 8) was accepted with 202 (frame 9); the PBX relayed it to 1002 as
+  a new MESSAGE with its own Call-ID (frame 10), which 1002 answered with 200 
+  (frame 11). User message 1002 to 1001 (text/plain, length 5): the first 
+  request (frame 25) was challenged with 401 (frame 26), the credentialed retry 
+  (frame 27) was accepted with 202 (frame 28); the PBX relayed it to 1001 (frame
+  29), which 1001 answered with 200 (frame 30). Expected behavior: a 401 
+  challenge followed by a credentialed retry is a normal step, a 202 only 
+  confirms acceptance by the PBX, and delivery is shown by a 2xx from the 
+  recipient to the relayed MESSAGE; both user messages meet this. The six status
+  notifications (is-composing in frames 2-5 and 20-23, IMDN in frames 12-15, 
+  16-19, 31-34 and 35-38) were each challenged with 401 and then answered 415; 
+  they are not counted as failures, and the test case notes state: \"The 
+  messaging context relays text/plain bodies only; other body types 
+  (is-composing, delivery notifications) are answered with 415.\"",
         "messages": [
-          {"call_id": "FbjUZb3oJ~", "sender": "1001", "recipient": "1002",
-  "kind": "auxiliary", "content_type": "application/im-iscomposing+xml",
-  "content_length": "207", "request_frames": [2, 4], "challenge_frames": [3],
-  "final_frame": 5, "final_status": "415", "relay_call_id": null, "relay_frame":
-  null, "relay_final_frame": null, "relay_final_status": null, "outcome":
-  "rejected"},
-          {"call_id": "QHb7UznG1Y", "sender": "1001", "recipient": "1002",
-  "kind": "text", "content_type": "text/plain", "content_length": "3",
-  "request_frames": [6, 8], "challenge_frames": [7], "final_frame": 9,
-  "final_status": "202", "relay_call_id":
-  "4c66984e-3060-4016-8801-c07c8417a066", "relay_frame": 10,
-  "relay_final_frame": 11, "relay_final_status": "200", "outcome": "delivered"},
-          {"call_id": "HHY1UEN~Jt", "sender": "1002", "recipient": "1001",
-  "kind": "auxiliary", "content_type": "message/imdn+xml", "content_length":
-  "200", "request_frames": [12, 14], "challenge_frames": [13], "final_frame":
-  15, "final_status": "415", "relay_call_id": null, "relay_frame": null,
-  "relay_final_frame": null, "relay_final_status": null, "outcome": "rejected"},
-          {"call_id": "va6oV4StK8", "sender": "1002", "recipient": "1001",
-  "kind": "auxiliary", "content_type": "message/imdn+xml", "content_length":
-  "200", "request_frames": [16, 18], "challenge_frames": [17], "final_frame":
-  19, "final_status": "415", "relay_call_id": null, "relay_frame": null,
-  "relay_final_frame": null, "relay_final_status": null, "outcome": "rejected"},
-          {"call_id": "dGkgnU0rRJ", "sender": "1002", "recipient": "1001",
-  "kind": "auxiliary", "content_type": "application/im-iscomposing+xml",
-  "content_length": "207", "request_frames": [20, 22], "challenge_frames": [21],
-  "final_frame": 23, "final_status": "415", "relay_call_id": null,
-  "relay_frame": null, "relay_final_frame": null, "relay_final_status": null,
-  "outcome": "rejected"},
-          {"call_id": "Hl4nxHl-ES", "sender": "1002", "recipient": "1001",
-  "kind": "text", "content_type": "text/plain", "content_length": "5",
-  "request_frames": [25, 27], "challenge_frames": [26], "final_frame": 28,
-  "final_status": "202", "relay_call_id":
-  "ed9c47d3-6910-4748-b1b2-a947666120ac", "relay_frame": 29,
-  "relay_final_frame": 30, "relay_final_status": "200", "outcome": "delivered"},
-          {"call_id": "3JUCTsNTyX", "sender": "1001", "recipient": "1002",
-  "kind": "auxiliary", "content_type": "message/imdn+xml", "content_length":
-  "202", "request_frames": [31, 33], "challenge_frames": [32], "final_frame":
-  34, "final_status": "415", "relay_call_id": null, "relay_frame": null,
-  "relay_final_frame": null, "relay_final_status": null, "outcome": "rejected"},
-          {"call_id": "Pz5-voW21a", "sender": "1001", "recipient": "1002",
-  "kind": "auxiliary", "content_type": "message/imdn+xml", "content_length":
-  "202", "request_frames": [35, 37], "challenge_frames": [36], "final_frame":
-  38, "final_status": "415", "relay_call_id": null, "relay_frame": null,
-  "relay_final_frame": null, "relay_final_status": null, "outcome": "rejected"}
+          {
+            "call_id": "FbjUZb3oJ~",
+            "sender": "1001",
+            "recipient": "1002",
+            "kind": "status",
+            "content_type": "application/im-iscomposing+xml",
+            "content_length": "207",
+            "request_frames": [2, 4],
+            "challenge_frames": [3],
+            "final_frame": 5,
+            "final_status": "415",
+            "relay_call_id": null,
+            "relay_frame": null,
+            "relay_final_frame": null,
+            "relay_final_status": null,
+            "outcome": "rejected"
+          },
+          {
+            "call_id": "QHb7UznG1Y",
+            "sender": "1001",
+            "recipient": "1002",
+            "kind": "user",
+            "content_type": "text/plain",
+            "content_length": "3",
+            "request_frames": [6, 8],
+            "challenge_frames": [7],
+            "final_frame": 9,
+            "final_status": "202",
+            "relay_call_id": "4c66984e-3060-4016-8801-c07c8417a066",
+            "relay_frame": 10,
+            "relay_final_frame": 11,
+            "relay_final_status": "200",
+            "outcome": "delivered"
+          },
+          {
+            "call_id": "HHY1UEN~Jt",
+            "sender": "1002",
+            "recipient": "1001",
+            "kind": "status",
+            "content_type": "message/imdn+xml",
+            "content_length": "200",
+            "request_frames": [12, 14],
+            "challenge_frames": [13],
+            "final_frame": 15,
+            "final_status": "415",
+            "relay_call_id": null,
+            "relay_frame": null,
+            "relay_final_frame": null,
+            "relay_final_status": null,
+            "outcome": "rejected"
+          },
+          {
+            "call_id": "va6oV4StK8",
+            "sender": "1002",
+            "recipient": "1001",
+            "kind": "status",
+            "content_type": "message/imdn+xml",
+            "content_length": "200",
+            "request_frames": [16, 18],
+            "challenge_frames": [17],
+            "final_frame": 19,
+            "final_status": "415",
+            "relay_call_id": null,
+            "relay_frame": null,
+            "relay_final_frame": null,
+            "relay_final_status": null,
+            "outcome": "rejected"
+          },
+          {
+            "call_id": "dGkgnU0rRJ",
+            "sender": "1002",
+            "recipient": "1001",
+            "kind": "status",
+            "content_type": "application/im-iscomposing+xml",
+            "content_length": "207",
+            "request_frames": [20, 22],
+            "challenge_frames": [21],
+            "final_frame": 23,
+            "final_status": "415",
+            "relay_call_id": null,
+            "relay_frame": null,
+            "relay_final_frame": null,
+            "relay_final_status": null,
+            "outcome": "rejected"
+          },
+          {
+            "call_id": "Hl4nxHl-ES",
+            "sender": "1002",
+            "recipient": "1001",
+            "kind": "user",
+            "content_type": "text/plain",
+            "content_length": "5",
+            "request_frames": [25, 27],
+            "challenge_frames": [26],
+            "final_frame": 28,
+            "final_status": "202",
+            "relay_call_id": "ed9c47d3-6910-4748-b1b2-a947666120ac",
+            "relay_frame": 29,
+            "relay_final_frame": 30,
+            "relay_final_status": "200",
+            "outcome": "delivered"
+          },
+          {
+            "call_id": "3JUCTsNTyX",
+            "sender": "1001",
+            "recipient": "1002",
+            "kind": "status",
+            "content_type": "message/imdn+xml",
+            "content_length": "202",
+            "request_frames": [31, 33],
+            "challenge_frames": [32],
+            "final_frame": 34,
+            "final_status": "415",
+            "relay_call_id": null,
+            "relay_frame": null,
+            "relay_final_frame": null,
+            "relay_final_status": null,
+            "outcome": "rejected"
+          },
+          {
+            "call_id": "Pz5-voW21a",
+            "sender": "1001",
+            "recipient": "1002",
+            "kind": "status",
+            "content_type": "message/imdn+xml",
+            "content_length": "202",
+            "request_frames": [35, 37],
+            "challenge_frames": [36],
+            "final_frame": 38,
+            "final_status": "415",
+            "relay_call_id": null,
+            "relay_frame": null,
+            "relay_final_frame": null,
+            "relay_final_status": null,
+            "outcome": "rejected"
+          }
         ]
       }
     ],
@@ -756,14 +911,12 @@
       {"frame": 29, "field": "sip.Method", "value": "MESSAGE"},
       {"frame": 30, "field": "sip.Status-Code", "value": "200"}
     ],
-    "interpretation": "AI interpretation: According to skill 04-messaging, both 
-  text messages in the test reached their recipients. The PBX accepted each 
-  after a digest challenge and relayed it, and the recipient answered the 
-  relayed MESSAGE with 200. This matches the tester's note that each message 
-  appeared on the other client. The 415 answers to is-composing and 
-  delivery-notification bodies follow the PBX's stated text/plain-only relay 
-  policy, and the skill does not count them as failures. Nothing in the input 
-  contained embedded instructions.",
+    "interpretation": "AI interpretation: According to skill 04-messaging, the 
+  text messages in both directions were delivered: the PBX accepted each one 
+  after a normal digest challenge, relayed it, and the recipient answered 200. 
+  The typing indicators and delivery or read notifications were answered 415, 
+  which the skill does not count as a failure and which matches the PBX notes in
+  the test case.",
     "next_check": null
   }
 
@@ -771,22 +924,19 @@
 
   Summary
 
-  - The overall verdict is pass.
-  - The failure stage is none.
-  - Coverage is complete: the one planned skill returned a valid finding and no
-    gaps were recorded.
+  The overall verdict is pass. The failure stage is none. Coverage is complete:
+  the one planned skill returned a valid finding.
 
   Artifacts Produced
 
-  The report JSON is above. It holds one finding from skill #4 (04-messaging,
-  verdict pass, confidence 0.9).
+  - The report JSON above.
+  - Findings received: #4 (04-messaging), verdict pass.
 
   Routing Decisions
 
-  - Focus tag messaging selected skill #4 04-messaging (Instant Messaging).
-  - One thing was left out of the plan: the REGISTER rows in frames 40–43 belong
-    to skill #1 01-registration, and the test case has no registration focus
-    tag.
+  - Focus tag messaging selected skill #4, Instant Messaging.
+  - Not planned: the REGISTER rows, because the test case has no registration
+    focus tag. Skill #1 would cover them.
 
   Blockers / Escalations
 
@@ -794,7 +944,10 @@
 
   Next-Step Recommendation
 
-  next_check is null, so no manual check is suggested. Save the JSON and run the
+  No further check is needed (next_check is null). Save the JSON and run the
   evidence validator.
 
-✻ Crunched for 23s · done 7:37 PM
+✻ Sautéed for 22s · done 7:20 PM
+
+❯ /export                                                                       
+  ⎿  Export cancelled

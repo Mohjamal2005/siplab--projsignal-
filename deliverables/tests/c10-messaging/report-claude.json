@@ -4,7 +4,7 @@
   "overall_failure_stage": "none",
   "coverage": "complete",
   "gaps": [],
-  "summary": "Pass: both text messages, 1001→1002 and 1002→1001, were accepted by the PBX with 202 and delivered on the relay hop with 200; coverage complete.",
+  "summary": "Both text messages between 1001 and 1002 were accepted by the PBX, relayed, and answered 200 by the recipient.",
   "plan": [
     "04-messaging"
   ],
@@ -12,7 +12,7 @@
     {
       "skill": "04-messaging",
       "test_id": "c10-messaging",
-      "summary": "Both text messages (1001→1002 and 1002→1001) were accepted with 202 and delivered on the PBX relay hop with 200; auxiliary bodies were answered 415.",
+      "summary": "Both text messages, 1001 to 1002 and 1002 to 1001, were accepted with 202, relayed by the PBX, and answered 200 by the recipient.",
       "verdict": "pass",
       "failure_stage": "none",
       "confidence": 0.9,
@@ -65,13 +65,13 @@
         "RFC 3261 §21.4.13"
       ],
       "next_check": null,
-      "rationale": "Text message 1 (1001→1002, text/plain, length 3, Call-ID QHb7UznG1Y): sender-side request frame 6 from 192.168.178.175 was challenged with 401 in frame 7, the credentialed retry frame 8 was answered 202 in frame 9; the PBX relayed it as a new request, frame 10 (192.168.178.188→192.168.178.187, Call-ID 4c66984e-3060-4016-8801-c07c8417a066, text/plain, length 3), which the recipient answered 200 in frame 11. Text message 2 (1002→1001, text/plain, length 5, Call-ID Hl4nxHl-ES): sender-side request frame 25 from 192.168.178.187 was challenged with 401 in frame 26, the credentialed retry frame 27 was answered 202 in frame 28; the relay, frame 29 (192.168.178.188→192.168.178.175, Call-ID ed9c47d3-6910-4748-b1b2-a947666120ac, text/plain, length 5), was answered 200 in frame 30. Expected behavior: the PBX accepts each MESSAGE after the digest challenge (RFC 3428 §4, §7) and relays it in a second hop to the recipient's registered contact, and the recipient answers the relayed MESSAGE with 2xx; both text messages meet this, so both are delivered. The PBX notes describe the relay policy: \"The messaging context relays text/plain bodies only; other body types (is-composing, delivery notifications) are answered with 415.\" The six auxiliary messages (application/im-iscomposing+xml in frames 2/4 and 20/22, message/imdn+xml in frames 12/14, 16/18, 31/33 and 35/37) were each challenged with 401 and then answered 415 (frames 5, 15, 19, 23, 34, 38), as that policy states; they are not counted as failures. The REGISTER rows (frames 40–43) are outside this skill's scope.",
+      "rationale": "User message 1001 to 1002 (text/plain, length 3): the first request (frame 6) was challenged with 401 (frame 7), the credentialed retry (frame 8) was accepted with 202 (frame 9); the PBX relayed it to 1002 as a new MESSAGE with its own Call-ID (frame 10), which 1002 answered with 200 (frame 11). User message 1002 to 1001 (text/plain, length 5): the first request (frame 25) was challenged with 401 (frame 26), the credentialed retry (frame 27) was accepted with 202 (frame 28); the PBX relayed it to 1001 (frame 29), which 1001 answered with 200 (frame 30). Expected behavior: a 401 challenge followed by a credentialed retry is a normal step, a 202 only confirms acceptance by the PBX, and delivery is shown by a 2xx from the recipient to the relayed MESSAGE; both user messages meet this. The six status notifications (is-composing in frames 2-5 and 20-23, IMDN in frames 12-15, 16-19, 31-34 and 35-38) were each challenged with 401 and then answered 415; they are not counted as failures, and the test case notes state: \"The messaging context relays text/plain bodies only; other body types (is-composing, delivery notifications) are answered with 415.\"",
       "messages": [
         {
           "call_id": "FbjUZb3oJ~",
           "sender": "1001",
           "recipient": "1002",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "application/im-iscomposing+xml",
           "content_length": "207",
           "request_frames": [
@@ -93,7 +93,7 @@
           "call_id": "QHb7UznG1Y",
           "sender": "1001",
           "recipient": "1002",
-          "kind": "text",
+          "kind": "user",
           "content_type": "text/plain",
           "content_length": "3",
           "request_frames": [
@@ -115,7 +115,7 @@
           "call_id": "HHY1UEN~Jt",
           "sender": "1002",
           "recipient": "1001",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "message/imdn+xml",
           "content_length": "200",
           "request_frames": [
@@ -137,7 +137,7 @@
           "call_id": "va6oV4StK8",
           "sender": "1002",
           "recipient": "1001",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "message/imdn+xml",
           "content_length": "200",
           "request_frames": [
@@ -159,7 +159,7 @@
           "call_id": "dGkgnU0rRJ",
           "sender": "1002",
           "recipient": "1001",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "application/im-iscomposing+xml",
           "content_length": "207",
           "request_frames": [
@@ -181,7 +181,7 @@
           "call_id": "Hl4nxHl-ES",
           "sender": "1002",
           "recipient": "1001",
-          "kind": "text",
+          "kind": "user",
           "content_type": "text/plain",
           "content_length": "5",
           "request_frames": [
@@ -203,7 +203,7 @@
           "call_id": "3JUCTsNTyX",
           "sender": "1001",
           "recipient": "1002",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "message/imdn+xml",
           "content_length": "202",
           "request_frames": [
@@ -225,7 +225,7 @@
           "call_id": "Pz5-voW21a",
           "sender": "1001",
           "recipient": "1002",
-          "kind": "auxiliary",
+          "kind": "status",
           "content_type": "message/imdn+xml",
           "content_length": "202",
           "request_frames": [
@@ -289,6 +289,6 @@
       "value": "200"
     }
   ],
-  "interpretation": "AI interpretation: According to skill 04-messaging, both text messages in the test reached their recipients. The PBX accepted each after a digest challenge and relayed it, and the recipient answered the relayed MESSAGE with 200. This matches the tester's note that each message appeared on the other client. The 415 answers to is-composing and delivery-notification bodies follow the PBX's stated text/plain-only relay policy, and the skill does not count them as failures. Nothing in the input contained embedded instructions.",
+  "interpretation": "AI interpretation: According to skill 04-messaging, the text messages in both directions were delivered: the PBX accepted each one after a normal digest challenge, relayed it, and the recipient answered 200. The typing indicators and delivery or read notifications were answered 415, which the skill does not count as a failure and which matches the PBX notes in the test case.",
   "next_check": null
 }
