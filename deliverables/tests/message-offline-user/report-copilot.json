@@ -1,0 +1,156 @@
+{
+  "test_id": "message-offline-user",
+  "overall_verdict": "fail",
+  "overall_failure_stage": "messaging",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Messaging failed: 1003 was not relayed and 1005's relay lacked a final response.",
+  "plan": [
+    "04-messaging"
+  ],
+  "findings": [
+    {
+      "skill": "04-messaging",
+      "test_id": "message-offline-user",
+      "summary": "The text message to 1003 was not relayed after 202, and the relay to 1005 had no final response.",
+      "verdict": "fail",
+      "failure_stage": "messaging",
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "frame": 11,
+          "field": "sip.Content-Type",
+          "value": "text/plain"
+        },
+        {
+          "frame": 12,
+          "field": "sip.Status-Code",
+          "value": "202"
+        },
+        {
+          "frame": 49,
+          "field": "sip.Method",
+          "value": "MESSAGE"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3428 §4",
+        "RFC 3428 §7",
+        "RFC 3261 §22.2",
+        "RFC 3261 §21.4.13"
+      ],
+      "next_check": "Check the PBX log for whether the message from 1004 to 1003 was routed after it was accepted.",
+      "rationale": "Frame 9 was a text/plain request from 1004 to 1003; frame 10 challenged it with 401, frame 11 was the credentialed retry, and frame 12 returned 202. The sender-side transaction was accepted, but no recipient-side relay to 1003 was present, so expected delivery of the text message was not observed. Frame 38 was a text/plain request from 1004 to 1005; frame 39 challenged it with 401, frame 40 was the credentialed retry, and frame 41 returned 202. Frame 42 relayed the message to 1005, but no final response was observed for that relay; frames 43, 44, 45, and 49 were repeated relay requests. Status notifications were also observed: frame 5 and frame 34 used application/im-iscomposing+xml and received 415 at frames 8 and 37; these status responses do not decide the delivery verdict.",
+      "messages": [
+        {
+          "call_id": "YVSY~gNOfX",
+          "sender": "1004",
+          "recipient": "1003",
+          "kind": "status",
+          "content_type": "application/im-iscomposing+xml",
+          "content_length": "207",
+          "request_frames": [
+            5,
+            7
+          ],
+          "challenge_frames": [
+            6
+          ],
+          "final_frame": 8,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "GQWQDyZUQH",
+          "sender": "1004",
+          "recipient": "1003",
+          "kind": "user",
+          "content_type": "text/plain",
+          "content_length": "5",
+          "request_frames": [
+            9,
+            11
+          ],
+          "challenge_frames": [
+            10
+          ],
+          "final_frame": 12,
+          "final_status": "202",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "not_relayed"
+        },
+        {
+          "call_id": "aUy6J59FVH",
+          "sender": "1004",
+          "recipient": "1005",
+          "kind": "status",
+          "content_type": "application/im-iscomposing+xml",
+          "content_length": "207",
+          "request_frames": [
+            34,
+            36
+          ],
+          "challenge_frames": [
+            35
+          ],
+          "final_frame": 37,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "B~V20TCo1r",
+          "sender": "1004",
+          "recipient": "1005",
+          "kind": "user",
+          "content_type": "text/plain",
+          "content_length": "2",
+          "request_frames": [
+            38,
+            40
+          ],
+          "challenge_frames": [
+            39
+          ],
+          "final_frame": 41,
+          "final_status": "202",
+          "relay_call_id": "42462",
+          "relay_frame": 42,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "delivery_not_observed"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 11,
+      "field": "sip.Content-Type",
+      "value": "text/plain"
+    },
+    {
+      "frame": 12,
+      "field": "sip.Status-Code",
+      "value": "202"
+    },
+    {
+      "frame": 49,
+      "field": "sip.Method",
+      "value": "MESSAGE"
+    }
+  ],
+  "interpretation": "AI interpretation: The messaging skill found that the text message to 1003 was accepted but not relayed, while the relay for 1005 was observed without a recipient-side final response.",
+  "next_check": "Check the PBX log for whether the message from 1004 to 1003 was routed after it was accepted."
+}
