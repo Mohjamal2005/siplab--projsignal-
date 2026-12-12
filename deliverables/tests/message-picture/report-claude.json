@@ -1,0 +1,133 @@
+{
+  "test_id": "message-picture",
+  "overall_verdict": "fail",
+  "overall_failure_stage": "messaging",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "The picture message from 1004 to 1005 failed at stage messaging: the PBX refused its content type with 415 and it was not delivered.",
+  "plan": [
+    "04-messaging"
+  ],
+  "findings": [
+    {
+      "skill": "04-messaging",
+      "test_id": "message-picture",
+      "summary": "The picture message from 1004 to 1005 (application/vnd.gsma.rcs-ft-http+xml) was refused by the PBX with 415 and was not delivered.",
+      "verdict": "fail",
+      "failure_stage": "messaging",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "frame": 21,
+          "field": "sip.Content-Type",
+          "value": "application/vnd.gsma.rcs-ft-http+xml"
+        },
+        {
+          "frame": 21,
+          "field": "sip.auth.username",
+          "value": "\"1004\""
+        },
+        {
+          "frame": 22,
+          "field": "sip.Status-Code",
+          "value": "415"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3428 §4",
+        "RFC 3261 §22.2",
+        "RFC 3261 §21.4.13"
+      ],
+      "next_check": "Check whether the PBX messaging context accepts application/vnd.gsma.rcs-ft-http+xml bodies; it answered 415 to the message from 1004.",
+      "rationale": "Observations: 1004 sent one user message to 1005 with content type application/vnd.gsma.rcs-ft-http+xml and length 452 (frame 19). The PBX challenged it with 401 (frame 20), 1004 repeated it with credentials (frame 21), and the PBX refused that content type with the final response 415 (frame 22). The table holds no MESSAGE request from the PBX to 1005 (172.20.10.4), so no relay was observed. Expected behavior: the PBX accepts the credentialed MESSAGE with a 2xx response, sends a new MESSAGE to the recipient's registered contact, and the recipient answers 2xx. The 401 followed by a credentialed retry is a normal challenge step, not a failure. Suspected cause: the PBX messaging context does not relay this body type; the test case's PBX notes state \"The messaging context relays text/plain bodies only; other body types are answered with 415.\" Status notifications: two typing indicators (application/im-iscomposing+xml, first requests in frames 11 and 13) were each challenged with 401 and then answered 415 (frames 16 and 18); they do not count toward the verdict.",
+      "messages": [
+        {
+          "call_id": "6jR5t16iPo",
+          "sender": "1004",
+          "recipient": "1005",
+          "kind": "status",
+          "content_type": "application/im-iscomposing+xml",
+          "content_length": "207",
+          "request_frames": [
+            11,
+            15
+          ],
+          "challenge_frames": [
+            12
+          ],
+          "final_frame": 16,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "Hb5OzR4fcB",
+          "sender": "1004",
+          "recipient": "1005",
+          "kind": "status",
+          "content_type": "application/im-iscomposing+xml",
+          "content_length": "147",
+          "request_frames": [
+            13,
+            17
+          ],
+          "challenge_frames": [
+            14
+          ],
+          "final_frame": 18,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "zDEveDUea1",
+          "sender": "1004",
+          "recipient": "1005",
+          "kind": "user",
+          "content_type": "application/vnd.gsma.rcs-ft-http+xml",
+          "content_length": "452",
+          "request_frames": [
+            19,
+            21
+          ],
+          "challenge_frames": [
+            20
+          ],
+          "final_frame": 22,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 21,
+      "field": "sip.Content-Type",
+      "value": "application/vnd.gsma.rcs-ft-http+xml"
+    },
+    {
+      "frame": 21,
+      "field": "sip.auth.username",
+      "value": "\"1004\""
+    },
+    {
+      "frame": 22,
+      "field": "sip.Status-Code",
+      "value": "415"
+    }
+  ],
+  "interpretation": "AI interpretation: Skill #4 found that the picture message from 1004 was challenged, repeated with credentials, and then refused by the PBX with 415, with no relay to 1005 observed. Suspected cause: the PBX messaging context does not relay this body type, as the test case's PBX notes state. The skill also reported 415 responses to two typing indicators, which do not count toward the verdict.",
+  "next_check": "Check whether the PBX messaging context accepts application/vnd.gsma.rcs-ft-http+xml bodies; it answered 415 to the message from 1004."
+}
