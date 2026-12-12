@@ -1,0 +1,40 @@
+# Test case (AI input) — schema: siplab/schema/test-case.schema.json
+test_id: call-no-invite
+title: 'Synthetic case: a call test whose evidence table holds only registrations'
+objective: Evaluate a call from 1001 to 1000 when the evidence table contains no INVITE transactions.
+focus:
+- call
+endpoints:
+- user: '1001'
+  device: Linphone iOS 6.2.4 (iPhone)
+  address: 192.168.178.175
+  role: caller
+- user: '1000'
+  device: Linphone Desktop 6.2.4 (Windows 10)
+  address: 192.168.178.187
+  role: callee
+pbx:
+  software: Asterisk 22.5.2 (PJSIP)
+  address: 192.168.178.188
+  notes: Endpoints 1000 (admin) to 1005 authenticate REGISTER, INVITE and MESSAGE with digest (MD5). direct_media=no,
+    so media is anchored at the PBX. Calls to a configured but unregistered endpoint, or to a number with no endpoint,
+    are answered with 404 Not Found and Reason Q.850 cause 3. The endpoints are not configured for SRTP, so an offer
+    with RTP/SAVP only is answered with 488 Not Acceptable Here; Linphone then retries with RTP/AVP.
+preconditions:
+- Both clients are configured with the correct passwords
+- The capture runs on the PBX host
+steps:
+- Start the capture
+- Register 1001 and 1000
+- Call 1000 from 1001
+- Stop the capture
+expected_observations:
+- An INVITE from 1001 reaches the PBX
+- The call is answered and ended on both legs
+observed_by_tester:
+- 'Synthetic case: the evidence table of registration-admin-reregister is reused; it contains no INVITE rows'
+capture:
+  file: registration-admin-reregister.pcapng
+  transport: udp
+  recipe: reference
+  synthetic: true

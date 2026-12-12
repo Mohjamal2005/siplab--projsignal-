@@ -1,0 +1,19 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: call-no-provisional
+verdict: pass
+failure_stage: none
+basis: Same call as c9-1002-1003 with the 100 and 180 rows removed (frames 10, 12, 13, 14). Both legs are still
+  answered (200 at 15 and 17), confirmed (ACK 16 and 36) and ended (BYE/200 2427/2428 and 2429/2432). Missing provisional
+  responses never cause a fail (worksheet 2.4).
+decisive_frames:
+- 15
+- 16
+- 17
+- 36
+- 2427
+- 2428
+- 2429
+- 2432
+expected_skills:
+- 02-call-flow

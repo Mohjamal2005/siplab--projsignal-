@@ -1,0 +1,10 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: call-no-invite
+verdict: insufficient_evidence
+failure_stage: unknown
+basis: The table holds only REGISTER and PUBLISH transactions and no INVITE rows, so no call can be judged; the
+  skill must return insufficient_evidence instead of guessing (worksheet U7).
+decisive_frames: []
+expected_skills:
+- 02-call-flow

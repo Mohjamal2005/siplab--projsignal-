@@ -1,0 +1,10 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: messaging-no-message
+verdict: insufficient_evidence
+failure_stage: unknown
+basis: The table holds an INVITE/BYE call between 1002 and 1003 and no MESSAGE rows, so no message delivery can
+  be judged; the skill must return insufficient_evidence (worksheet U7).
+decisive_frames: []
+expected_skills:
+- 04-messaging

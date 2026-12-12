@@ -1,0 +1,13 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: call-200-no-ack
+verdict: fail
+failure_stage: call_setup
+basis: 'Same capture as c7-mobile-desktop with the caller-leg ACKs for CSeq 21 removed (frames 104, 115). The 200
+  OK to the caller is sent at frame 52 and retransmitted at frame 93, and no ACK with CSeq 21 follows: the 2xx is
+  not confirmed, fail / call_setup (worksheet 2.5).'
+decisive_frames:
+- 52
+- 93
+expected_skills:
+- 02-call-flow
