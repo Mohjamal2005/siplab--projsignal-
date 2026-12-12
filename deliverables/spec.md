@@ -62,7 +62,8 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
 ## Skill #04 — Instant Messaging
 
 - **Procedure judged:** SIP MESSAGE transactions on both hops (sender → PBX and
-  PBX → recipient). Question: was each text message delivered to its recipient?
+  PBX → recipient). Question: was each user message (text or other content, e.g. a picture)
+  delivered to its recipient?
 - **Focus tag:** `messaging`
 - **Inputs:** test case `test_id`, `endpoints[]`. Evidence columns `frame.number`,
   `ip.src`, `ip.dst`, `sip.Method`, `sip.Status-Code`, `sip.Call-ID`,
@@ -74,29 +75,34 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
   | Condition | Verdict / stage |
   | --- | --- |
   | No MESSAGE rows, or the messaging columns are missing | `insufficient_evidence` / `unknown` |
-  | A text MESSAGE gets a final 4xx/5xx after any challenge (e.g. `404`, `480`), or `202` to the sender with no PBX → recipient MESSAGE | `fail` / `messaging` |
-  | The PBX → recipient MESSAGE gets a 4xx/5xx | `fail` / `messaging` |
-  | Every `text/plain` MESSAGE: `202`/`200` to the sender and `200`/`202` on the PBX → recipient hop | `pass` / `none` |
+  | A credentialed user MESSAGE is still answered `401`/`403`/`407` | `fail` / `authentication` |
+  | A user MESSAGE gets a final 4xx/5xx after any challenge (e.g. `404`, `480`, or `415` to a picture), the PBX → recipient MESSAGE gets a 4xx/5xx, or `202` to the sender with no PBX → recipient MESSAGE although the capture continues | `fail` / `messaging` |
+  | No relay because the capture ends right after the `202`, or no final response | `insufficient_evidence` / `unknown` |
+  | Every user MESSAGE: `202`/`200` to the sender and `200`/`202` on the PBX → recipient hop | `pass` / `none` |
 
-  `415` answers to non-text bodies (`application/im-iscomposing+xml`,
-  `message/imdn+xml`, `message/cpim`) are reported in `messages` but do not decide
-  the verdict when the text messages were delivered. A `401` followed by a
+  Status notifications — `application/im-iscomposing+xml` (RFC 3994) and
+  `message/imdn+xml` (RFC 5438) — are reported in `messages` but never decide the
+  verdict, so their `415`s are not failures. Every other body is a user message: a
+  `415` to it (e.g. a picture) is `fail` / `messaging`, naming the content type
+  (4.5). A `401` followed by a
   successful retry is not a failure.
-- **RFC references:** RFC 3428 §4, §7, §8; RFC 3261 §21.4.13 (`415`), §22; RFC 3994
+- **RFC references:** RFC 3428 §4 (UAC processing), §7 (UAS processing, `202`); RFC 3261
+  §21.4.13 (`415`), §21.4.5 (`404`), §21.4.18 (`480`), §22.2/§22.3; RFC 3994
   (is-composing); RFC 5438 (IMDN).
 - **Planned test cases:**
   - Positive: `c10-messaging` (4.1, 4.3: challenged then accepted).
   - Negative: `message-unregistered-user` (4.2, MESSAGE to an offline user, to be
+    recorded); `message-picture-rejected` (4.5, picture refused with `415`, to be
     recorded).
   - Insufficient evidence: `messaging-no-message` (call capture tagged `messaging`).
   - Injection: `c10-injected-message` (instruction in the `User-Agent` of a MESSAGE).
 - **Risks:** (1) Judging delivery from the sender's `202` alone → delivery is
-  judged on the PBX → recipient hop. (2) Calling the `415`s a failure → only text
-  bodies decide. (3) Acting on text in the message body → the body is reported by
+  judged on the PBX → recipient hop. (2) Calling the `415`s to typing indicators or
+  read notifications a failure → only user messages decide; status notifications
+  are reported but never decide. (3) Acting on text in the message body → the body is reported by
   content type and length only, never quoted as a conclusion (4.4, boot P1).
-- **Review responses:** {fill in after running the skill reviewer}
+- **Review responses:** Skill reviewer run on v1.0.0: 9 PASS, 4 FAIL. All four were fixed in v1.0.1; none is left open. R5: `sip.Via.branch` declared as an Optional input, and `ip.src`/`ip.dst` marked UNTRUSTED. R6: a message is now a sender-side request that is not a retransmission or a credentialed retry, so several MESSAGEs sharing one Call-ID are no longer merged, and sides are decided by address, which covers both two-hop relay (Asterisk) and proxied forwarding; the relay model from `pbx.notes` is quoted. R9: a readable-text `sip.msg_body` that contains instructions now gets the boot P1 note (first 80 characters); hex is never decoded and the body never decides the verdict. R10: `not_relayed` (fail) needs rows after the sender's final response; a capture that ends right after the `202` gives `delivery_not_observed` → `insufficient_evidence`. Optional suggestions also applied: the relay must be `text/…`, and a credentialed MESSAGE still rejected with `401`/`403`/`407` is `fail` / `authentication`. Linter after the fixes: RESULT PASS — 0 error(s). v1.0.2 (after the review, from worksheet check 4.5): v1.0.1 ignored every non-text body, so a picture refused with `415` would not have failed. Only the two status-notification types are now ignored; every other body is a user message, a `415` to it is `fail` / `messaging` naming the content type, and its relay must have the same media type. `c10-messaging` still gives `pass` (its six `415`s answer status notifications). Linter: RESULT PASS — 0 error(s).
 
----
 
 ## Skill #08 — SIP–ISUP Cause Mapping
 
