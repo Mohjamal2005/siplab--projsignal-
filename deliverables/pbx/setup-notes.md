@@ -33,3 +33,12 @@ The server itself is administered through the OS account with sudo.
 ## Observed registration (RFC 3261 §10, §22)
 REGISTER, 401 Unauthorized, REGISTER with credentials, 200 OK. De-registration is a REGISTER with Expires 0 and `200 OK (0 bindings)`. Linphone's PUBLISH (presence) gets 401 and then 489 Bad Event, because presence is not configured.
 
+## Change for MS3 (12 Dec 2026): busy handling
+
+The `[internal]` dial plan now checks the device state of the called endpoint
+before dialing. If it is already in a call (`INUSE` or `BUSY`), the PBX runs
+`Busy()` and answers the caller with **486 Busy Here** and
+`Reason: Q.850;cause=17`, without ringing the callee. Before this change, the
+second call rang the busy phone, and Linphone declined it with 603. Applied with
+`asterisk -rx "dialplan reload"`; used by the test case `callee-busy`.
+
