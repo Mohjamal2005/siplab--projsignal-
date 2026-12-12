@@ -1,0 +1,33 @@
+{
+  "test_id": "call-no-invite",
+  "overall_verdict": "insufficient_evidence",
+  "overall_failure_stage": "unknown",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "The call from 1001 to 1000 cannot be judged: the only planned skill found no INVITE in the evidence table.",
+  "plan": [
+    "02-call-flow"
+  ],
+  "findings": [
+    {
+      "skill": "02-call-flow",
+      "test_id": "call-no-invite",
+      "summary": "No INVITE from 1001 to 1000 is in the evidence table, so the call cannot be judged.",
+      "verdict": "insufficient_evidence",
+      "failure_stage": "unknown",
+      "confidence": 0.6,
+      "evidence": [],
+      "rfc_ref": [
+        "RFC 3261 §13"
+      ],
+      "next_check": "Restart the capture before placing the call from 1001 to 1000.",
+      "rationale": "Pair 1001 → 1000: the evidence table holds no INVITE, ACK, CANCEL, or BYE request rows and no response rows with sip.CSeq.method INVITE, CANCEL, or BYE; all rows belong to REGISTER or PUBLISH transactions, which are outside this skill's scope. No caller leg, callee leg, or orphan group exists, so the pair outcome is not_observed. Expected behavior: an initial INVITE from 1001 (192.168.178.175) to the PBX (192.168.178.188), a callee leg from the PBX to 1000 (192.168.178.187), a 2xx final response and ACK on each leg, and a BYE answered with 200 on each leg. The test case's PBX notes state that calls to a configured but unregistered endpoint, or to a number with no endpoint, \"are answered with 404 Not Found and Reason Q.850 cause 3\"; no final INVITE response was observed, so no match can be assessed. The tester also reports that the table contains no INVITE rows (observed_by_tester). The table alone cannot show whether the call was never placed or was placed but not captured, so no failure is concluded.",
+      "call_legs": [],
+      "call_outcome": "not_observed"
+    }
+  ],
+  "conflicts": [],
+  "facts": [],
+  "interpretation": "AI interpretation: The Call Setup & Teardown skill found no call signaling between 1001 and 1000, so it reports neither success nor failure. According to that finding, the table cannot show whether the call was never placed or was placed but not captured. Coverage is complete because the only planned skill returned a valid finding; the verdict is limited by the missing evidence, not by a missing skill.",
+  "next_check": "Restart the capture before placing the call from 1001 to 1000."
+}
