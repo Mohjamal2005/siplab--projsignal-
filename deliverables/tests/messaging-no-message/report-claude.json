@@ -1,0 +1,32 @@
+{
+  "test_id": "messaging-no-message",
+  "overall_verdict": "insufficient_evidence",
+  "overall_failure_stage": "unknown",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Message delivery between 1002 and 1003 cannot be judged: the evidence table holds no MESSAGE transactions.",
+  "plan": [
+    "04-messaging"
+  ],
+  "findings": [
+    {
+      "skill": "04-messaging",
+      "test_id": "messaging-no-message",
+      "summary": "The evidence table holds no MESSAGE transactions between 1002 and 1003, so message delivery cannot be judged.",
+      "verdict": "insufficient_evidence",
+      "failure_stage": "unknown",
+      "confidence": 0.9,
+      "evidence": [],
+      "rfc_ref": [
+        "RFC 3428 §4"
+      ],
+      "next_check": "Repeat the test and send a plain text message between the users under test.",
+      "rationale": "Observations: the messaging users are 1002 (sender) and 1003 (recipient). The table has no request row with sip.Method MESSAGE and no response row with sip.CSeq.method MESSAGE; all 17 rows belong to INVITE, ACK, or BYE, which this skill does not judge. Expected behavior: the PBX answers the MESSAGE from 1002 and relays a MESSAGE to 1003, which 1003 answers with a final 2xx. None of these messages is in the table, so neither delivery nor a delivery failure can be established. No status notifications are present.",
+      "messages": []
+    }
+  ],
+  "conflicts": [],
+  "facts": [],
+  "interpretation": "AI interpretation: The messaging skill found no MESSAGE request or response between 1002 and 1003 in the evidence table, so it could establish neither delivery nor a delivery failure. This result does not show that messaging is broken; it shows that the evidence does not contain the procedure under test.",
+  "next_check": "Repeat the test and send a plain text message between the users under test."
+}
