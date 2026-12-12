@@ -1,0 +1,120 @@
+{
+  "test_id": "caller-cancelled-interworking",
+  "overall_verdict": "insufficient_evidence",
+  "overall_failure_stage": "unknown",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Skill #8 mapped one 488 to Q.850 cause 31 but could not map the 487 on either call leg (no Reason header, no RFC 3398 mapping); verdict insufficient_evidence.",
+  "plan": [
+    "08-isup-cause-mapping"
+  ],
+  "findings": [
+    {
+      "skill": "08-isup-cause-mapping",
+      "test_id": "caller-cancelled-interworking",
+      "summary": "One 488 maps to Q.850 cause 31; the 487 on each call leg has no Reason header and no RFC 3398 mapping, so not every failure could be mapped.",
+      "verdict": "insufficient_evidence",
+      "failure_stage": "unknown",
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "frame": 17,
+          "field": "sip.Status-Code",
+          "value": "488"
+        },
+        {
+          "frame": 44,
+          "field": "sip.Status-Code",
+          "value": "487"
+        },
+        {
+          "frame": 47,
+          "field": "sip.Status-Code",
+          "value": "487"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3398 §8.2.6.1",
+        "RFC 3398 §8.2.6",
+        "ITU-T Q.850"
+      ],
+      "next_check": "Check the Reason header of the CANCEL that ended the call; RFC 3398 gives 487 itself no ISUP cause.",
+      "rationale": "Frame 17 (leg 172.20.10.3 → 172.20.10.4, Call-ID LQQbhePRPV, CSeq 22): status 488, no Reason header; table cause 31 (by Warning, Warning default); chosen cause 31 (Normal, unspecified), source rfc3398_warning_default. A PSTN gateway would send cause 31 in the ISUP REL message. Frame 44 (leg 172.20.10.3 → 172.20.10.4, Call-ID anhyDmq3VI, CSeq 21): status 487, no Reason header; RFC 3398 gives 487 no mapping, so no cause is determined (source no_mapping). Frame 47 (leg 172.20.10.5 → 172.20.10.3, Call-ID 84c25278-6323-48b9-a8aa-ea3b966f2cde, CSeq 26510): status 487, no Reason header; RFC 3398 gives 487 no mapping, so no cause is determined (source no_mapping). The 401 responses to INVITE in frames 5, 11, and 27 are digest challenges followed by credentialed retries and are not mapped. Frames 18 and 21 are retransmissions of the 488 in frame 17. No 3xx redirections to INVITE are present. The CANCEL in frame 45 carries a Reason header (Q.850;cause=127); Reason headers on CANCEL requests are out of scope and are not mapped. PBX notes: \"The endpoints are not configured for SRTP, so an offer with RTP/SAVP only is answered with 488 Not Acceptable Here; Linphone then retries with RTP/AVP.\"",
+      "cause_mappings": [
+        {
+          "call_id": "LQQbhePRPV",
+          "cseq": "22",
+          "frame": 17,
+          "frames": [
+            17,
+            18,
+            21
+          ],
+          "leg": "172.20.10.3 → 172.20.10.4",
+          "status": "488",
+          "reason": null,
+          "reason_cause": null,
+          "table_cause": 31,
+          "q850_cause": 31,
+          "q850_name": "Normal, unspecified",
+          "source": "rfc3398_warning_default",
+          "isup_message": "REL"
+        },
+        {
+          "call_id": "anhyDmq3VI",
+          "cseq": "21",
+          "frame": 44,
+          "frames": [
+            44
+          ],
+          "leg": "172.20.10.3 → 172.20.10.4",
+          "status": "487",
+          "reason": null,
+          "reason_cause": null,
+          "table_cause": null,
+          "q850_cause": null,
+          "q850_name": null,
+          "source": "no_mapping",
+          "isup_message": null
+        },
+        {
+          "call_id": "84c25278-6323-48b9-a8aa-ea3b966f2cde",
+          "cseq": "26510",
+          "frame": 47,
+          "frames": [
+            47
+          ],
+          "leg": "172.20.10.5 → 172.20.10.3",
+          "status": "487",
+          "reason": null,
+          "reason_cause": null,
+          "table_cause": null,
+          "q850_cause": null,
+          "q850_name": null,
+          "source": "no_mapping",
+          "isup_message": null
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 17,
+      "field": "sip.Status-Code",
+      "value": "488"
+    },
+    {
+      "frame": 44,
+      "field": "sip.Status-Code",
+      "value": "487"
+    },
+    {
+      "frame": 47,
+      "field": "sip.Status-Code",
+      "value": "487"
+    }
+  ],
+  "interpretation": "AI interpretation: Skill #8 found three INVITE failures in scope. It mapped the 488 on the caller leg to cause 31 (Normal, unspecified), using the RFC 3398 Warning default. It found no Reason header on the 487 responses of either leg, and RFC 3398 gives 487 no cause, so not every failure could be mapped and the skill returned insufficient_evidence. The skill named the Reason header on the PBX's CANCEL toward the callee (frame 45) but did not map it, because that is outside its scope. Which cause a gateway would actually signal for the cancelled call is therefore left open in this test.",
+  "next_check": null
+}
