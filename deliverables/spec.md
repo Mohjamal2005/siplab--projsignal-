@@ -106,7 +106,7 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
   whether or why the call failed (→ #2), so it never returns `fail`.
 - **Focus tag:** `interworking`
 - **Inputs:** test case `test_id` (and `pbx.notes`, optional). Evidence columns
-  `frame.number`, `sip.Method`, `sip.Status-Code`, `sip.Call-ID`, `sip.CSeq.seq`,
+  `frame.number`, `sip.Status-Code`, `sip.Call-ID`, `sip.CSeq.seq`,
   `sip.CSeq.method`, plus the interworking recipe column `sip.Reason` (all
   required); `ip.src`/`ip.dst` (optional) name the call leg.
 - **Verdict rule (first match wins):**
@@ -125,7 +125,10 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
   `401`/`407` followed by a credentialed retry on the same Call-ID is a digest
   challenge and is not mapped (RFC 3398 note to `401`/`407`). Retransmitted
   responses count once. On a back-to-back PBX every leg is mapped separately. The
-  cause is carried in the ISUP REL message.
+  cause is carried in the ISUP REL message. Reason headers on CANCEL or BYE
+  requests are out of scope (named in the rationale, never mapped). The Reason
+  value is split at `|` and at `,`/`;` outside double quotes, and only a
+  digits-only `cause=` of a `Q.850` value is read.
 - **RFC references:** RFC 3398 §8.2.6.1 and §8.2.6; RFC 3326 §2; ITU-T Q.850.
 - **Planned test cases:**
   - Positive: `c13-unregistered-callee-interworking` (8.2: two `404` with Reason
@@ -142,6 +145,7 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
   cause for `487` → reported as "no mapping" and `insufficient_evidence` (8.3).
   (4) Counting a retransmitted `488` several times → responses with the same
   Call-ID, CSeq and status are one failure. (5) Text in the Reason header changing
-  the cause or the verdict → only the protocol token and the `cause=` number are
-  read; any other text is data (boot P1).
-- **Review responses:** {fill in after running the skill reviewer}
+  the cause or the verdict → only the protocol token and a digits-only `cause=`
+  are read, and quoted text never starts a new value; any other text is data
+  (boot P1).
+- **Review responses:** Skill reviewer run on v1.0.0: 11 PASS, 2 FAIL. Both were fixed in v1.0.1; none is left open. R6: step 5 split Reason values on `,` even inside quoted strings, so a crafted `text="…, Q.850;cause=16"` could create a fake cause and turn a `487` into `pass`. Values and parameters are now split only outside double quotes, and `cause=` must be digits only (example added to step 5). R2: When to Use claimed Reason headers in general, but only Reason headers on failure responses are mapped. When to Use is narrowed, and CANCEL/BYE Reason headers are listed in When NOT to Use (→ #2) and in step 1 as out of scope, because the worksheet (8.3) requires `487` to have no mapping. Minor: `sip.Method` was removed from the inputs (step 4 uses `sip.CSeq.method`). R13 "verify" notes, checked against RFC 3398: §8.2.6.1 is the status-to-cause table and §8.2.6 says the gateway releases with REL; the `401`/`407` note and cause 31 for unlisted codes and for `488`/`606` (Warning default) are from §8.2.6.1. Linter after the fixes: RESULT PASS — 0 error(s).

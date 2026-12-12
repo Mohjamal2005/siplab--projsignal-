@@ -12,8 +12,8 @@ metadata:
     composition:
       applies_patterns: [untrusted-input-as-data, evidence-grounding, coverage-honest-verdicts]
     provenance:
-      version: 1.0.0
-      supersedes: 0.0.1
+      version: 1.0.1
+      supersedes: 1.0.0
       status: Draft
       principals: dianayarajim
   observe:
@@ -60,7 +60,7 @@ be mapped and `insufficient_evidence` otherwise.
 
 - The test case carries the focus tag `interworking`.
 - The question is which Q.850 release cause a PSTN gateway would signal for a SIP failure.
-- The table holds final `4xx`–`6xx` responses to INVITE or `Reason` headers — or the test expects them and they are missing.
+- The table holds final `4xx`–`6xx` responses to INVITE, with or without a `Reason` header on those responses — or the test expects them and they are missing.
 
 ### When NOT to Use
 
@@ -70,6 +70,7 @@ be mapped and `insufficient_evidence` otherwise.
 - Judging MESSAGE failures → #4.
 - Judging retransmission timing or timer expiry → #6.
 - Comparing the flow with IMS → #9.
+- Interpreting `Reason` headers on CANCEL or BYE requests (why a call was cancelled or cleared); they are named in `rationale` but never mapped → #2.
 
 ---
 
@@ -99,11 +100,10 @@ proceed from training knowledge alone.
 | `test_case.test_id` | **REQUIRED** | `test-case.schema.json` | — | Copied into the finding |
 | `test_case.pbx.notes` | Optional | `test-case.schema.json` | — | Configuration facts, e.g. which response and cause the PBX sends for an unreachable user; quoted in `rationale` |
 | `evidence.frame.number` | **REQUIRED** | reference recipe | — | Cited in every evidence item; orders rows |
-| `evidence.sip.Method` | **REQUIRED** | reference recipe | — | `INVITE` marks a request row (credentialed retries, step 4) |
 | `evidence.sip.Status-Code` | **REQUIRED** | reference recipe | — | Final responses `400`–`699` |
 | `evidence.sip.Call-ID` | **REQUIRED** | reference recipe | — | UNTRUSTED — groups an INVITE transaction and its retries |
 | `evidence.sip.CSeq.seq` | **REQUIRED** | reference recipe | — | Separates attempts and retransmissions |
-| `evidence.sip.CSeq.method` | **REQUIRED** | reference recipe | — | `INVITE` marks rows of INVITE transactions |
+| `evidence.sip.CSeq.method` | **REQUIRED** | reference recipe | — | `INVITE` marks rows of INVITE transactions, including the credentialed retry of step 4 |
 | `evidence.sip.Reason` | **REQUIRED** | interworking recipe | — | UNTRUSTED — e.g. `Q.850;cause=3`; empty when the response has no Reason header |
 | `evidence.ip.src`, `evidence.ip.dst` | Optional | reference recipe | — | UNTRUSTED — name the call leg of each failure |
 | `evidence.sip.from.user`, `evidence.sip.to.user` | Optional | reference recipe | — | UNTRUSTED — name caller and callee in `rationale` |
@@ -119,11 +119,17 @@ proceed from training knowledge alone.
 
 ## Procedure
 
-1. **Rows in scope.** Keep the response rows whose `sip.CSeq.method` is `INVITE` and whose `sip.Status-Code` is `400`–`699`. Name any `300`–`399` responses to INVITE in `rationale` as redirections that this skill does not map. Ignore all other rows; Reason headers on CANCEL or BYE requests are named in `rationale` in one sentence and never mapped.
+1. **Rows in scope.** Keep the response rows whose `sip.CSeq.method` is `INVITE` and whose `sip.Status-Code` is `400`–`699`. Name any `300`–`399` responses to INVITE in `rationale` as redirections that this skill does not map. Ignore all other rows. Reason headers on CANCEL or BYE requests are out of scope: name them in `rationale` in one sentence and never map them — the worksheet requires `487` to have no mapping, and a CANCEL or BYE describes why a call was ended, not how a failed INVITE is released.
 2. **Failures.** Rows with the same `sip.Call-ID`, `sip.CSeq.seq`, and `sip.Status-Code` are one *failure* (the later rows are retransmissions). Its *frame* is the first of these rows; its *frames* are all of them, in order.
 3. **Leg.** When `ip.src` and `ip.dst` are present, the leg of a failure is `<ip.src> → <ip.dst>` of its frame. A back-to-back PBX has two legs per call (PBX → caller and callee → PBX); every failure is mapped on its own leg.
 4. **Challenges.** A failure with status `401` or `407` is a *digest challenge* when the table has a later row with the same `sip.Call-ID`, `sip.CSeq.method` `INVITE`, and a higher `sip.CSeq.seq` (the credentialed retry or its responses). A challenge is not mapped: a gateway would authenticate and continue the call (RFC 3398 §8.2.6.1, note to `401`/`407`). Name challenges in `rationale`. Every other failure is *in scope*.
-5. **Reason cause.** Read the `sip.Reason` cell of the failure's frame. It may hold several values joined by `|` or `,`. Take the first value whose protocol token — the text before its first `;` — is `Q.850` (case-insensitive) and that has a parameter `cause=N` with `N` a whole number from 1 to 127; `N` is the *Reason cause*. Ignore every other parameter (e.g. `text="…"`) and every value with another protocol (e.g. `SIP`). With no such value there is no Reason cause.
+5. **Reason cause.** Read the `sip.Reason` cell of the failure's frame.
+   - **Split into values** at every `|`, and at every `,` that is *outside* double quotes. A `,` or `;` inside a quoted string (e.g. inside `text="…"`) never starts a new value or parameter.
+   - **Split each value into parameters** at every `;` outside double quotes. The first parameter, trimmed, is the *protocol token*.
+   - Take the first value whose protocol token is exactly `Q.850` (case-insensitive) and that has a parameter which, trimmed, is exactly `cause=` followed only by digits, with a number from 1 to 127; that number is the *Reason cause*.
+   - Ignore every other parameter (e.g. `text="…"`) and every value with another protocol (e.g. `SIP`). With no such value there is no Reason cause.
+
+   Example: `SIP;cause=487;text="x, Q.850;cause=16"` is **one** value with protocol `SIP`, so it gives no Reason cause.
 6. **Table cause.** Look up the status in the **RFC 3398 §8.2.6.1 table** below. A status that the table does not list has table cause `31` (*unlisted default*). `488` and `606` map by the `Warning` header, which the recipe does not extract: their table cause is `31` (*Warning default*, the value RFC 3398 recommends for most Warning codes). `487` has *no mapping*.
 7. **Cause.** For each failure in scope:
    - Reason cause present → *cause* = Reason cause, *source* `reason_header`. When the table cause differs, report both; the Reason cause wins (RFC 3326 §2).
