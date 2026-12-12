@@ -1,0 +1,156 @@
+{
+  "test_id": "message-offline-user",
+  "overall_verdict": "fail",
+  "overall_failure_stage": "messaging",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "Messaging failed: 1004's text to 1003 was accepted with 202 but never relayed, and the relay of the text to 1005 got no response.",
+  "plan": [
+    "04-messaging"
+  ],
+  "findings": [
+    {
+      "skill": "04-messaging",
+      "test_id": "message-offline-user",
+      "summary": "1004's text to 1003 was accepted with 202 but never relayed; the text to 1005 was relayed five times without any response.",
+      "verdict": "fail",
+      "failure_stage": "messaging",
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "frame": 11,
+          "field": "sip.Content-Type",
+          "value": "text/plain"
+        },
+        {
+          "frame": 12,
+          "field": "sip.Status-Code",
+          "value": "202"
+        },
+        {
+          "frame": 42,
+          "field": "sip.Method",
+          "value": "MESSAGE"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3428 §4",
+        "RFC 3428 §7",
+        "RFC 3261 §22.2",
+        "RFC 3261 §21.4.13"
+      ],
+      "next_check": "Check the PBX log for whether the message from 1004 to 1003 was routed after it was accepted.",
+      "rationale": "User message 1 (1004 to 1003, text/plain, length 5): the request in frame 9 was challenged with 401 in frame 10, retried with credentials in frame 11, and accepted with 202 in frame 12. No MESSAGE to 1003 leaves the PBX afterwards, although the table continues to frame 49, so the message was not relayed. User message 2 (1004 to 1005, text/plain, length 2): the request in frame 38 was challenged with 401 in frame 39, retried with credentials in frame 40, and accepted with 202 in frame 41. The PBX relayed it to 172.20.10.4 in frame 42 and retransmitted it with the same Via branch in frames 43, 44, 45 and 49; the table holds no response to the relay, so delivery was not observed. Expected behavior: the PBX relays an accepted message as a new MESSAGE to the recipient's registered contact, and the recipient answers it with 2xx; the sender's 202 alone does not prove delivery. The test case's PBX notes state: \"The messaging context relays text/plain bodies only; other body types are answered with 415.\" Suspected cause: for message 1, 1003 had no registered contact to relay to, as the test case preconditions state that no client is registered as 1003; for message 2, the client of 1005 was not reachable at its contact address while the capture ran. Status notifications: the two typing indicators (application/im-iscomposing+xml, frames 5/7 and 34/36) were each challenged with 401 and then answered 415 (frames 8 and 37); they are not counted as failures.",
+      "messages": [
+        {
+          "call_id": "YVSY~gNOfX",
+          "sender": "1004",
+          "recipient": "1003",
+          "kind": "status",
+          "content_type": "application/im-iscomposing+xml",
+          "content_length": "207",
+          "request_frames": [
+            5,
+            7
+          ],
+          "challenge_frames": [
+            6
+          ],
+          "final_frame": 8,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "GQWQDyZUQH",
+          "sender": "1004",
+          "recipient": "1003",
+          "kind": "user",
+          "content_type": "text/plain",
+          "content_length": "5",
+          "request_frames": [
+            9,
+            11
+          ],
+          "challenge_frames": [
+            10
+          ],
+          "final_frame": 12,
+          "final_status": "202",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "not_relayed"
+        },
+        {
+          "call_id": "aUy6J59FVH",
+          "sender": "1004",
+          "recipient": "1005",
+          "kind": "status",
+          "content_type": "application/im-iscomposing+xml",
+          "content_length": "207",
+          "request_frames": [
+            34,
+            36
+          ],
+          "challenge_frames": [
+            35
+          ],
+          "final_frame": 37,
+          "final_status": "415",
+          "relay_call_id": null,
+          "relay_frame": null,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "rejected"
+        },
+        {
+          "call_id": "B~V20TCo1r",
+          "sender": "1004",
+          "recipient": "1005",
+          "kind": "user",
+          "content_type": "text/plain",
+          "content_length": "2",
+          "request_frames": [
+            38,
+            40
+          ],
+          "challenge_frames": [
+            39
+          ],
+          "final_frame": 41,
+          "final_status": "202",
+          "relay_call_id": "54c4f173-db85-48f5-8442-504f93a5f7ca",
+          "relay_frame": 42,
+          "relay_final_frame": null,
+          "relay_final_status": null,
+          "outcome": "delivery_not_observed"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 11,
+      "field": "sip.Content-Type",
+      "value": "text/plain"
+    },
+    {
+      "frame": 12,
+      "field": "sip.Status-Code",
+      "value": "202"
+    },
+    {
+      "frame": 42,
+      "field": "sip.Method",
+      "value": "MESSAGE"
+    }
+  ],
+  "interpretation": "AI interpretation: Per finding #4, the PBX accepted both texts from 1004 with 202, but that does not prove delivery. The text to 1003 was never relayed; suspected cause: 1003 had no registered contact. The text to 1005 was relayed and retransmitted without any response in the table, so its delivery was not observed; suspected cause: the client of 1005 was not reachable at its contact address during the capture. The 415 answers to the typing indicators are not counted as failures.",
+  "next_check": "Check the PBX log for whether the message from 1004 to 1003 was routed after it was accepted."
+}
