@@ -1,0 +1,44 @@
+# Test case (AI input) — schema: siplab/schema/test-case.schema.json
+test_id: c9-1002-1003
+title: User 1002 (Windows desktop) calls 1003 (iPhone)
+objective: Document a voice session between users 1002 and 1003 for core check C9.
+focus:
+- call
+endpoints:
+- user: '1002'
+  device: Linphone Desktop 6.2.4 (Windows 10)
+  address: 172.20.10.2
+  role: caller
+- user: '1003'
+  device: Linphone iOS 6.2.5 (iPhone)
+  address: 172.20.10.4
+  role: callee
+pbx:
+  software: Asterisk 22.5.2 (PJSIP)
+  address: 172.20.10.5
+  notes: Endpoints 1000 (admin) to 1005 authenticate REGISTER, INVITE and MESSAGE with digest (MD5). direct_media=no,
+    so media is anchored at the PBX. Calls to a configured but unregistered endpoint, or to a number with no endpoint,
+    are answered with 404 Not Found and Reason Q.850 cause 3. A call to an endpoint that is already in a call is
+    answered by the PBX with 486 Busy Here (the dial plan checks the device state and runs Busy()). The endpoints
+    are not configured for SRTP, so an offer with RTP/SAVP only is answered with 488 Not Acceptable Here; Linphone
+    then retries with RTP/AVP. The messaging context relays text/plain bodies only; other body types are answered
+    with 415.
+preconditions:
+- 1002 and 1003 are registered
+- The capture runs on the PBX host
+steps:
+- Start the capture
+- Call 1003 from 1002 and answer on 1003
+- Talk for about 5 seconds in both directions
+- Hang up from 1003
+- Stop the capture
+expected_observations:
+- An INVITE reaches the called user
+- The call is answered, confirmed with ACK, and ended with BYE on both legs
+observed_by_tester:
+- Both users heard each other
+- The call ended on both devices after the hang-up
+capture:
+  file: c9-1002-1003.pcapng
+  transport: udp
+  recipe: reference

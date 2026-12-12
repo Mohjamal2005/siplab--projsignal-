@@ -1,0 +1,12 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: callee-busy
+verdict: pass
+failure_stage: none
+basis: The 486 Busy Here to 1002 (frame 1709) carries Reason Q.850;cause=17 and maps to cause 17 (user busy), the
+  same value as the RFC 3398 table; the 488 to the SRTP-only offer (frame 10) maps to cause 31 by the Warning default;
+  the 401 challenges are retried and not mapped. Every failure in scope has a cause.
+decisive_frames:
+- 1709
+expected_skills:
+- 08-isup-cause-mapping

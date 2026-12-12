@@ -1,0 +1,20 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: c9-1002-1003
+verdict: pass
+failure_stage: none
+basis: 'Caller leg: challenged INVITE (frames 6, 7), credentialed INVITE (frame 9), 200 (frame 17), ACK (frame 36);
+  the PBX sends BYE (frame 2429), answered 200 (frame 2432). Callee leg: INVITE (frame 11), 200 (frame 15), ACK
+  (frame 16); 1003 sends BYE (frame 2427), answered 200 (frame 2428). Tester confirmed two-way audio; RTP flows
+  in both directions with no loss.'
+decisive_frames:
+- 15
+- 16
+- 17
+- 36
+- 2427
+- 2428
+- 2429
+- 2432
+expected_skills:
+- 02-call-flow

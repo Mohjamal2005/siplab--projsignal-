@@ -1,0 +1,13 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: message-picture
+verdict: fail
+failure_stage: messaging
+basis: 'The file-transfer MESSAGE (application/vnd.gsma.rcs-ft-http+xml) is challenged (frame 20) and its credentialed
+  retry is answered 415 Unsupported Media Type (frames 21, 22): a user message refused by the PBX, fail / messaging
+  naming the content type (worksheet 4.5). The 415s to the typing indicators do not decide.'
+decisive_frames:
+- 21
+- 22
+expected_skills:
+- 04-messaging

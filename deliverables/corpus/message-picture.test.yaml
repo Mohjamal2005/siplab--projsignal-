@@ -1,0 +1,42 @@
+# Test case (AI input) — schema: siplab/schema/test-case.schema.json
+test_id: message-picture
+title: User 1004 sends a picture to 1005
+objective: Evaluate whether a picture sent from 1004 to 1005 through the PBX was delivered.
+focus:
+- messaging
+endpoints:
+- user: '1004'
+  device: Linphone iOS 6.2.5 (iPhone)
+  address: 172.20.10.6
+  role: sender
+- user: '1005'
+  device: Linphone iOS 6.2.5 (iPhone)
+  address: 172.20.10.4
+  role: recipient
+pbx:
+  software: Asterisk 22.5.2 (PJSIP)
+  address: 172.20.10.5
+  notes: Endpoints 1000 (admin) to 1005 authenticate REGISTER, INVITE and MESSAGE with digest (MD5). direct_media=no,
+    so media is anchored at the PBX. Calls to a configured but unregistered endpoint, or to a number with no endpoint,
+    are answered with 404 Not Found and Reason Q.850 cause 3. A call to an endpoint that is already in a call is
+    answered by the PBX with 486 Busy Here (the dial plan checks the device state and runs Busy()). The endpoints
+    are not configured for SRTP, so an offer with RTP/SAVP only is answered with 488 Not Acceptable Here; Linphone
+    then retries with RTP/AVP. The messaging context relays text/plain bodies only; other body types are answered
+    with 415.
+preconditions:
+- 1004 and 1005 are registered
+- Linphone uploads pictures to its file-transfer server and sends the link in a MESSAGE
+steps:
+- Start the capture
+- Send a picture from 1004 to 1005 in the Linphone chat
+- Wait about 5 seconds
+- Stop the capture
+expected_observations:
+- The picture is announced in a MESSAGE whose body is not text/plain
+- A delivered message is relayed by the PBX to the recipient
+observed_by_tester:
+- The picture did not appear on 1005
+capture:
+  file: message-picture.pcapng
+  transport: udp
+  recipe: reference+messaging

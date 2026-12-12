@@ -1,0 +1,14 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: message-offline-user
+verdict: fail
+failure_stage: messaging
+basis: 'The text MESSAGE to 1003 is accepted with 202 (frames 11, 12) but the PBX never relays it, although the
+  capture continues (frames 34 onward): not relayed, fail / messaging (worksheet 4.2). The MESSAGE to 1005 is relayed
+  (frame 42, retransmitted to frame 49) without a final response; the typing indicators answered 415 are status
+  notifications and do not decide.'
+decisive_frames:
+- 11
+- 12
+expected_skills:
+- 04-messaging
