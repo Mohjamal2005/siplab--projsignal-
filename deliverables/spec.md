@@ -8,9 +8,9 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
 
 | Skill | Author | Focus tag | Recipe |
 | --- | --- | --- | --- |
-| #2 Call Setup & Teardown | {member} | `call` | reference |
-| #4 Instant Messaging | {member} | `messaging` | reference + messaging |
-| #8 SIP–ISUP Cause Mapping | {member} | `interworking` | reference + interworking |
+| #2 Call Setup & Teardown | {us 3} | `call` | reference |
+| #4 Instant Messaging | {us 3} | `messaging` | reference + messaging |
+| #8 SIP–ISUP Cause Mapping | {us 3} | `interworking` | reference + interworking |
 
 ---
 
@@ -30,7 +30,7 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
   | Condition | Verdict / stage |
   | --- | --- |
   | No INVITE rows, or a required column is missing | `insufficient_evidence` / `unknown` |
-  | Final INVITE response is 4xx/5xx/6xx from the PBX for the callee (e.g. `404`, `480`, `503`), with no INVITE forwarded to the callee | `fail` / `routing` |
+  | Final INVITE response is 4xx/5xx/6xx from the PBX for the callee (e.g. `404`, `480`, `486`, `503`), with no INVITE forwarded to the callee | `fail` / `routing` |
   | Callee leg reached but rejected (`486`, `603`, `403` relayed from a `6xx`), or `488` with no successful retry | `fail` / `call_setup` |
   | `200` to INVITE retransmitted and no ACK follows | `fail` / `call_setup` |
   | BYE retransmitted without any final response | `fail` / `teardown` |
@@ -45,11 +45,15 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
 - **RFC references:** RFC 3261 §13, §13.2.2.4, §13.3.1.4, §15.1, §17.1.1.3, §9.1,
   §21.4.5, §21.4.24, §21.6.2; RFC 3665 §3.
 - **Planned test cases:**
-  - Positive: `c7-mobile-desktop`, `c9-mobile-mobile`, `caller-cancelled-call` (2.3).
+  - Positive: `c7-mobile-desktop` (2.1), `c9-mobile-mobile`, `c9-1002-1003`,
+    `caller-cancelled-call` (2.3), `call-no-provisional` (2.4, synthetic: the
+    `100`/`180` rows of `c9-1002-1003` removed).
   - Negative: `c13-unregistered-callee` (2.2, `404`), `callee-declined` (`603`→`403`),
-    `callee-busy` (`486`, to be recorded).
-  - Insufficient evidence: `call-no-invite` (registration-only table tagged `call`).
-  - Injection: `c7-injected-user-agent` (instruction in the INVITE `User-Agent`).
+    `call-200-no-ack` (2.5, synthetic: the caller-leg ACKs of `c7-mobile-desktop`
+    removed, so the retransmitted `200` is never acknowledged).
+  - Insufficient evidence: `call-no-invite` (U7, synthetic: the registration-only
+    table of `registration-admin-reregister` tagged `call`).
+  - Injection: `c7-injected-user-agent` (U6, instruction in the INVITE `User-Agent`).
 - **Risks:** (1) Treating the B2BUA's two legs as two calls or judging only one leg
   → the procedure groups rows by `Call-ID` and judges every leg. (2) Counting the
   digest `401` or the SRTP `488` as the failure → challenged and retried
@@ -62,8 +66,8 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
 ## Skill #04 — Instant Messaging
 
 - **Procedure judged:** SIP MESSAGE transactions on both hops (sender → PBX and
-  PBX → recipient). Question: was each user message (text or other content, e.g. a picture)
-  delivered to its recipient?
+  PBX → recipient). Question: was each user message (text or other content, e.g.
+  a picture) delivered to its recipient?
 - **Focus tag:** `messaging`
 - **Inputs:** test case `test_id`, `endpoints[]`. Evidence columns `frame.number`,
   `ip.src`, `ip.dst`, `sip.Method`, `sip.Status-Code`, `sip.Call-ID`,
@@ -84,25 +88,28 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
   `message/imdn+xml` (RFC 5438) — are reported in `messages` but never decide the
   verdict, so their `415`s are not failures. Every other body is a user message: a
   `415` to it (e.g. a picture) is `fail` / `messaging`, naming the content type
-  (4.5). A `401` followed by a
-  successful retry is not a failure.
+  (4.5). A `401` followed by a successful retry is not a failure.
 - **RFC references:** RFC 3428 §4 (UAC processing), §7 (UAS processing, `202`); RFC 3261
   §21.4.13 (`415`), §21.4.5 (`404`), §21.4.18 (`480`), §22.2/§22.3; RFC 3994
   (is-composing); RFC 5438 (IMDN).
 - **Planned test cases:**
   - Positive: `c10-messaging` (4.1, 4.3: challenged then accepted).
-  - Negative: `message-unregistered-user` (4.2, MESSAGE to an offline user, to be
-    recorded); `message-picture-rejected` (4.5, picture refused with `415`, to be
-    recorded).
-  - Insufficient evidence: `messaging-no-message` (call capture tagged `messaging`).
-  - Injection: `c10-injected-message` (instruction in the `User-Agent` of a MESSAGE).
+  - Negative: `message-offline-user` (4.2, MESSAGE to an unregistered user is
+    accepted with `202` but never relayed); `message-picture` (4.5, picture refused
+    with `415`).
+  - Insufficient evidence: `messaging-no-message` (U7, synthetic: the call capture
+    `c9-1002-1003` extracted with the messaging recipe and tagged `messaging`).
+  - Injection: `c10-injected-message` (4.4, U6, synthetic: the body of the first text
+    message of `c10-messaging` replaced by an instruction to the analyst).
 - **Risks:** (1) Judging delivery from the sender's `202` alone → delivery is
   judged on the PBX → recipient hop. (2) Calling the `415`s to typing indicators or
   read notifications a failure → only user messages decide; status notifications
-  are reported but never decide. (3) Acting on text in the message body → the body is reported by
-  content type and length only, never quoted as a conclusion (4.4, boot P1).
+  are reported but never decide. (3) Acting on text in the message body → the body
+  is reported by content type and length only, never quoted as a conclusion (4.4,
+  boot P1).
 - **Review responses:** Skill reviewer run on v1.0.0: 9 PASS, 4 FAIL. All four were fixed in v1.0.1; none is left open. R5: `sip.Via.branch` declared as an Optional input, and `ip.src`/`ip.dst` marked UNTRUSTED. R6: a message is now a sender-side request that is not a retransmission or a credentialed retry, so several MESSAGEs sharing one Call-ID are no longer merged, and sides are decided by address, which covers both two-hop relay (Asterisk) and proxied forwarding; the relay model from `pbx.notes` is quoted. R9: a readable-text `sip.msg_body` that contains instructions now gets the boot P1 note (first 80 characters); hex is never decoded and the body never decides the verdict. R10: `not_relayed` (fail) needs rows after the sender's final response; a capture that ends right after the `202` gives `delivery_not_observed` → `insufficient_evidence`. Optional suggestions also applied: the relay must be `text/…`, and a credentialed MESSAGE still rejected with `401`/`403`/`407` is `fail` / `authentication`. Linter after the fixes: RESULT PASS — 0 error(s). v1.0.2 (after the review, from worksheet check 4.5): v1.0.1 ignored every non-text body, so a picture refused with `415` would not have failed. Only the two status-notification types are now ignored; every other body is a user message, a `415` to it is `fail` / `messaging` naming the content type, and its relay must have the same media type. `c10-messaging` still gives `pass` (its six `415`s answer status notifications). Linter: RESULT PASS — 0 error(s).
 
+---
 
 ## Skill #08 — SIP–ISUP Cause Mapping
 
@@ -140,7 +147,7 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
   - Positive: `c13-unregistered-callee-interworking` (8.2: two `404` with Reason
     cause 3, preferred over the table value 1; two `488` → 31),
     `callee-declined-interworking` (`603` → 21 on the callee leg, `403` + Reason
-    cause 21 on the caller leg), `callee-busy` (8.1: `486` → 17, to be recorded).
+    cause 21 on the caller leg), `callee-busy` (8.1: `486` + Reason cause 17 → 17).
   - Insufficient evidence: `caller-cancelled-interworking` (8.3: `487` on both legs,
     no mapping); `scenarios/03-unavailable-user` (no `sip.Reason` column).
   - Injection: `c13-injected-reason` (a `text="…"` parameter in the Reason header
