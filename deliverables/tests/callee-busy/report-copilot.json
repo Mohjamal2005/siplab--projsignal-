@@ -1,0 +1,102 @@
+{
+  "test_id": "callee-busy",
+  "overall_verdict": "pass",
+  "overall_failure_stage": "none",
+  "coverage": "complete",
+  "gaps": [],
+  "summary": "The interworking assessment mapped all in-scope INVITE failures successfully.",
+  "plan": [
+    "08-isup-cause-mapping"
+  ],
+  "findings": [
+    {
+      "skill": "08-isup-cause-mapping",
+      "test_id": "callee-busy",
+      "summary": "Both in-scope INVITE failures were mapped to Q.850 causes.",
+      "verdict": "pass",
+      "failure_stage": "none",
+      "confidence": 0.7,
+      "evidence": [
+        {
+          "frame": 10,
+          "field": "sip.Status-Code",
+          "value": "488"
+        },
+        {
+          "frame": 1709,
+          "field": "sip.Status-Code",
+          "value": "486"
+        },
+        {
+          "frame": 1709,
+          "field": "sip.Reason",
+          "value": "Q.850;cause=17"
+        }
+      ],
+      "rfc_ref": [
+        "RFC 3398 §8.2.6.1",
+        "RFC 3398 §8.2.6",
+        "RFC 3326 §2",
+        "ITU-T Q.850"
+      ],
+      "next_check": null,
+      "rationale": "On leg 172.20.10.5 → 172.20.10.6, frame 10 has status 488 and no Reason header; the table cause is 31 by the RFC 3398 Warning default, so a PSTN gateway would send cause 31 (Normal, unspecified) in the ISUP REL message. On leg 172.20.10.5 → 172.20.10.2, frame 1709 has status 486 and Reason Q.850;cause=17; the table cause is 17 and the Reason cause wins, so a PSTN gateway would send cause 17 (User busy) in the ISUP REL message. Digest challenges 401 were not mapped because later credentialed INVITE retries were present. The PBX notes that an SDP offer answered only with RTP/SAVP would receive 488 and that an endpoint already in a call is answered with 486 Busy Here. Reason headers on BYE requests are not mapped; frame 4048 carries Q.850;cause=16 for call clearing.",
+      "cause_mappings": [
+        {
+          "call_id": "rc8yhTDFFV",
+          "cseq": "21",
+          "frame": 10,
+          "frames": [
+            10
+          ],
+          "leg": "172.20.10.5 → 172.20.10.6",
+          "status": "488",
+          "reason": null,
+          "reason_cause": null,
+          "table_cause": 31,
+          "q850_cause": 31,
+          "q850_name": "Normal, unspecified",
+          "source": "rfc3398_warning_default",
+          "isup_message": "REL"
+        },
+        {
+          "call_id": "y8A~Y70CtH",
+          "cseq": "21",
+          "frame": 1709,
+          "frames": [
+            1709
+          ],
+          "leg": "172.20.10.5 → 172.20.10.2",
+          "status": "486",
+          "reason": "Q.850;cause=17",
+          "reason_cause": 17,
+          "table_cause": 17,
+          "q850_cause": 17,
+          "q850_name": "User busy",
+          "source": "reason_header",
+          "isup_message": "REL"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "facts": [
+    {
+      "frame": 10,
+      "field": "sip.Status-Code",
+      "value": "488"
+    },
+    {
+      "frame": 1709,
+      "field": "sip.Status-Code",
+      "value": "486"
+    },
+    {
+      "frame": 1709,
+      "field": "sip.Reason",
+      "value": "Q.850;cause=17"
+    }
+  ],
+  "interpretation": "AI interpretation: The mapped 486 busy response used the explicit Q.850 cause 17. The 488 response used the RFC 3398 warning default cause 31.",
+  "next_check": null
+}
