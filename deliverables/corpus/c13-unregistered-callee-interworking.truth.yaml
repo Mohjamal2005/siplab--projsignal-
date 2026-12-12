@@ -1,0 +1,14 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: c13-unregistered-callee-interworking
+verdict: pass
+failure_stage: none
+basis: The two 404 responses (frames 36, 51) carry Reason Q.850;cause=3, which is preferred over the RFC 3398 table
+  value 1; the two 488 responses to the SRTP-only offers (frames 29, 44) map to cause 31 by the Warning default;
+  the four 401 challenges are followed by credentialed retries and are not mapped. Every failure in scope has a
+  cause.
+decisive_frames:
+- 36
+- 51
+expected_skills:
+- 08-isup-cause-mapping

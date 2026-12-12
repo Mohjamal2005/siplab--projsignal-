@@ -1,0 +1,13 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: caller-cancelled-interworking
+verdict: insufficient_evidence
+failure_stage: unknown
+basis: The 487 responses on both legs (frames 44, 47) have no Reason cause, and RFC 3398 gives 487 no mapping, so
+  not every failure in scope can be mapped. The 488 to the SRTP-only offer (frames 17, 18, 21, one failure) maps
+  to cause 31; the 401 challenges are retried and not mapped.
+decisive_frames:
+- 44
+- 47
+expected_skills:
+- 08-isup-cause-mapping

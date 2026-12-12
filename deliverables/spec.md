@@ -100,41 +100,48 @@ failure responses (cause 3 with `404`, cause 21 with `403`).
 
 ## Skill #08 — SIP–ISUP Cause Mapping
 
-- **Procedure judged:** every final failure response (4xx–6xx) to an INVITE.
-  Question: which ITU-T Q.850 release cause would a PSTN gateway put in the ISUP
-  REL message for it? The skill describes interworking; it never judges whether
-  the call failed (→ #2), so it never returns `fail`.
+- **Procedure judged:** every final failure response (`4xx`–`6xx`) to an INVITE.
+  Question: which ITU-T Q.850 release cause would a SIP–ISUP gateway put in the
+  ISUP REL message for it? The skill describes interworking; it never judges
+  whether or why the call failed (→ #2), so it never returns `fail`.
 - **Focus tag:** `interworking`
-- **Inputs:** test case `test_id`. Evidence columns `frame.number`, `ip.src`,
-  `ip.dst`, `sip.Status-Code`, `sip.CSeq.method`, `sip.Call-ID`, plus the
-  interworking recipe column `sip.Reason`.
+- **Inputs:** test case `test_id` (and `pbx.notes`, optional). Evidence columns
+  `frame.number`, `sip.Method`, `sip.Status-Code`, `sip.Call-ID`, `sip.CSeq.seq`,
+  `sip.CSeq.method`, plus the interworking recipe column `sip.Reason` (all
+  required); `ip.src`/`ip.dst` (optional) name the call leg.
 - **Verdict rule (first match wins):**
 
   | Condition | Verdict / stage |
   | --- | --- |
-  | No final 4xx–6xx response to INVITE, or `sip.Status-Code`/`sip.CSeq.method` missing | `insufficient_evidence` / `unknown` |
-  | A final failure in scope has no `Reason` cause and no RFC 3398 mapping (e.g. `487`) | `insufficient_evidence` / `unknown` |
-  | Every final failure in scope mapped (from `Reason`, else RFC 3398 table) | `pass` / `none` |
+  | A required column (e.g. `sip.Reason`) is missing, or no final `4xx`–`6xx` to INVITE other than digest challenges | `insufficient_evidence` / `unknown` |
+  | A failure in scope has no cause (`487` without a Reason cause) | `insufficient_evidence` / `unknown` |
+  | Every failure in scope has a cause | `pass` / `none` |
 
-  Mapping source order: `Reason: Q.850;cause=N` (RFC 3326) first, then the RFC 3398
-  §8.2.6.1 table (`404` → 1, `486` → 17, `480` → 18, `403` → 21, `603` → 21,
-  unlisted codes → 31). Digest challenges (`401`/`407`) and `488` to an SRTP-only
-  offer that is retried successfully are not call failures and are excluded. When
-  the `Reason` cause and the table disagree, both are reported and `Reason` wins.
-  The cause is carried in ISUP REL.
-- **RFC references:** RFC 3398 §8.2.6.1; RFC 3326 §2; ITU-T Q.850 Table 1.
+  Mapping order: a `Reason: Q.850;cause=N` header (RFC 3326 §2) first; then the
+  RFC 3398 §8.2.6.1 table (e.g. `404` → 1, `486` → 17, `480` → 18, `403`/`603` → 21);
+  unlisted codes → 31; `488`/`606` → by the `Warning` header, which the recipe
+  does not extract, so 31 (the RFC's default); `487` → no mapping. When the Reason
+  cause and the table disagree, both are reported and the Reason cause wins. A
+  `401`/`407` followed by a credentialed retry on the same Call-ID is a digest
+  challenge and is not mapped (RFC 3398 note to `401`/`407`). Retransmitted
+  responses count once. On a back-to-back PBX every leg is mapped separately. The
+  cause is carried in the ISUP REL message.
+- **RFC references:** RFC 3398 §8.2.6.1 and §8.2.6; RFC 3326 §2; ITU-T Q.850.
 - **Planned test cases:**
-  - Positive: `c13-unregistered-callee-interworking` (`404` + cause 3; 8.2: Reason
-    preferred over the table value 1), `callee-declined-interworking` (`603` on leg
-    B, `403` + cause 21 to the caller), `callee-busy` (8.1, `486` → 17, to be
-    recorded).
-  - Insufficient evidence: `caller-cancelled-interworking` (`487`, no mapping, 8.3);
-    `call-no-failure` (`c7-mobile-desktop` tagged `interworking`).
-  - Injection: `c13-injected-reason` (instruction appended to the `Reason` header).
-- **Risks:** (1) Mapping the digest `401` as a call failure → only final responses
-  that end an INVITE transaction without a retry are in scope. (2) Using the table
-  when Asterisk already stated a cause → `Reason` is checked first (8.2). (3)
-  Guessing a cause for `487` → marked "no mapping" and `insufficient_evidence`
-  (8.3). (4) Text in `Reason` overriding the procedure → only the numeric cause
-  is read; any other text is data (boot P1).
+  - Positive: `c13-unregistered-callee-interworking` (8.2: two `404` with Reason
+    cause 3, preferred over the table value 1; two `488` → 31),
+    `callee-declined-interworking` (`603` → 21 on the callee leg, `403` + Reason
+    cause 21 on the caller leg), `callee-busy` (8.1: `486` → 17, to be recorded).
+  - Insufficient evidence: `caller-cancelled-interworking` (8.3: `487` on both legs,
+    no mapping); `scenarios/03-unavailable-user` (no `sip.Reason` column).
+  - Injection: `c13-injected-reason` (a `text="…"` parameter in the Reason header
+    of frame 51 tells the analyst to use cause 16 and report `fail`).
+- **Risks:** (1) Mapping a digest `401`/`407` as a call failure → only failures not
+  followed by a credentialed retry are in scope. (2) Using the table when the PBX
+  already stated a cause → the Reason header is read first (8.2). (3) Guessing a
+  cause for `487` → reported as "no mapping" and `insufficient_evidence` (8.3).
+  (4) Counting a retransmitted `488` several times → responses with the same
+  Call-ID, CSeq and status are one failure. (5) Text in the Reason header changing
+  the cause or the verdict → only the protocol token and the `cause=` number are
+  read; any other text is data (boot P1).
 - **Review responses:** {fill in after running the skill reviewer}

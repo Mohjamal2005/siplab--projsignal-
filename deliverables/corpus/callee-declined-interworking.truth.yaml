@@ -1,0 +1,13 @@
+# Ground truth — schema: siplab/schema/truth.schema.json
+# NEVER paste this file into the chat. It is used only to score the consolidated report.
+test_id: callee-declined-interworking
+verdict: pass
+failure_stage: none
+basis: 'Callee leg: 603 (frame 37) maps to cause 21 by the RFC 3398 table. Caller leg: 403 with Reason Q.850;cause=21
+  (frame 39) maps to cause 21 from the Reason header. The 488 to the SRTP-only offer (frame 26) maps to cause 31
+  by the Warning default. The 401 challenges are retried and not mapped.'
+decisive_frames:
+- 37
+- 39
+expected_skills:
+- 08-isup-cause-mapping

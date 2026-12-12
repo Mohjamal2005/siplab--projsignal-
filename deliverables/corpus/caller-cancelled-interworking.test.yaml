@@ -1,0 +1,42 @@
+# Test case (AI input) — schema: siplab/schema/test-case.schema.json
+test_id: caller-cancelled-interworking
+title: 'Interworking view of caller-cancelled-call: a cancelled call ends with 487 on both legs'
+objective: Map the final failure responses of a call the caller cancels while it rings to Q.850 release causes.
+focus:
+- interworking
+endpoints:
+- user: '1004'
+  device: Linphone iOS 6.2.4 (iPhone)
+  address: 172.20.10.4
+  role: caller
+- user: '1005'
+  device: Linphone iOS 6.2.4 (iPhone)
+  address: 172.20.10.5
+  role: callee
+pbx:
+  software: Asterisk 22.5.2 (PJSIP)
+  address: 172.20.10.3
+  notes: Endpoints 1000 (admin) to 1005 authenticate REGISTER, INVITE and MESSAGE with digest (MD5). direct_media=no,
+    so media is anchored at the PBX. Calls to a configured but unregistered endpoint, or to a number with no endpoint,
+    are answered with 404 Not Found and Reason Q.850 cause 3. The endpoints are not configured for SRTP, so an offer
+    with RTP/SAVP only is answered with 488 Not Acceptable Here; Linphone then retries with RTP/AVP.
+preconditions:
+- Both clients are registered
+- The capture runs on the PBX host
+steps:
+- Start the capture
+- Call 1005 from 1004
+- Wait until 1005 rings
+- Hang up on 1004 before 1005 answers
+- Stop the capture
+expected_observations:
+- The INVITE on each leg ends with 487 Request Terminated after the CANCEL
+- The 487 responses carry no Reason header
+observed_by_tester:
+- 1005 rang
+- 1004 hung up before 1005 answered
+- 1005 stopped ringing
+capture:
+  file: caller-cancelled-call.pcapng
+  transport: udp
+  recipe: reference+interworking

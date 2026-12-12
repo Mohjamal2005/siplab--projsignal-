@@ -1,0 +1,41 @@
+# Test case (AI input) — schema: siplab/schema/test-case.schema.json
+test_id: callee-declined-interworking
+title: 'Interworking view of callee-declined: release causes on both legs of a declined call'
+objective: Map the final failure responses of a declined call, on the callee leg and the caller leg, to Q.850 release
+  causes.
+focus:
+- interworking
+endpoints:
+- user: '1004'
+  device: Linphone iOS 6.2.4 (iPhone)
+  address: 172.20.10.4
+  role: caller
+- user: '1005'
+  device: Linphone iOS 6.2.4 (iPhone)
+  address: 172.20.10.5
+  role: callee
+pbx:
+  software: Asterisk 22.5.2 (PJSIP)
+  address: 172.20.10.3
+  notes: Endpoints 1000 (admin) to 1005 authenticate REGISTER, INVITE and MESSAGE with digest (MD5). direct_media=no,
+    so media is anchored at the PBX. Calls to a configured but unregistered endpoint, or to a number with no endpoint,
+    are answered with 404 Not Found and Reason Q.850 cause 3. The endpoints are not configured for SRTP, so an offer
+    with RTP/SAVP only is answered with 488 Not Acceptable Here; Linphone then retries with RTP/AVP.
+preconditions:
+- Both clients are registered
+- The capture runs on the PBX host
+steps:
+- Start the capture
+- Call 1005 from 1004
+- Press Decline on 1005 while it rings
+- Stop the capture
+expected_observations:
+- The callee rejects the INVITE with a final failure response
+- The PBX relays a final failure response to the caller, possibly with a Reason header
+observed_by_tester:
+- 1005 rang and the call was declined on 1005
+- The call ended on 1004 without being answered
+capture:
+  file: callee-declined.pcapng
+  transport: udp
+  recipe: reference+interworking
