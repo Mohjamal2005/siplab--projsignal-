@@ -188,7 +188,13 @@ Summary metrics (proposal § 6.1), Claude Code / Copilot: input coverage
 22 / 22 and 22 / 22, verdict accuracy 22 / 22 and 22 / 22, stage accuracy
 22 / 22 and 22 / 22, evidence validity 22 / 22 and 19 / 22, appropriate skill
 selection 22 / 22 and 22 / 22; effort with vs. without the AI SIP Test
-Engineer (proposal § 6.1): ________.
+Engineer (proposal § 6.1): about 3–5 min per case and environment with the AI SIP Test Engineer
+(measured: test message, approve, skill paste, export, and validator; 44 runs
+in total), versus an estimated 20–30 min per case without it (reading the
+capture in Wireshark, pairing requests and responses across both call legs,
+and writing the verdict with frame references, as done for the MS2
+walkthroughs). The AI did not remove the need for human checking: 3 Copilot
+reports had citation errors that only the validator caught.
 
 ---
 
@@ -269,7 +275,7 @@ the grader's judgement within each dimension. The per-phase split is in
 
 ---
 
-**Group:** ____  **Members:** ______________________
+**Members:** diana, yara, and mohamed gamal
 
 **Authored skills:** #2 ☑  #4 ☑  #8 ☑
 
