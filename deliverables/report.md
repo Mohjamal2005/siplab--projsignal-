@@ -282,7 +282,9 @@ skill-specific key (`call_legs`/`call_outcome`, `messages`, or
 
 ### PBX installation and configuration
 
-Asterisk 22.5.2 was installed from the Ubuntu packages on a virtual machine.
+The Ubuntu Server image was downloaded and installed in a virtual machine on
+the group's Windows laptop, and Asterisk 22.5.2 was installed on it from the
+Ubuntu packages.
 `pjsip.conf` defines endpoints 1000 (administrator) to 1005 with digest
 authentication (passwords redacted in the submitted copy) and dynamic
 registration; all endpoints use `direct_media=no` and plain RTP/AVP. Because SRTP is not configured, an offer with only RTP/SAVP is
@@ -620,10 +622,9 @@ reproducible.
 
 ---
 
-## AI-use disclosure
-
-The group used AI assistants in the following ways. Every AI output was
-checked before it was kept.
+The group used two AI tools: Claude (Anthropic), both as a chat assistant
+and as Claude Code, and GitHub Copilot Chat. Every AI output was checked
+before it was kept.
 
 | Tool | Used for | How the output was verified |
 | --- | --- | --- |
@@ -634,20 +635,17 @@ checked before it was kept.
 All statements about the group's captures in this report were checked
 against the capture or the evidence table. The skills were iterated over
 several versions in response to review findings and test results; none is
-a single zero-shot generation. *{Group: adjust this section so that it
-states exactly which tools each member used.}*
+a single zero-shot generation.
+
 
 ## Contribution statement
 
 | Member | Contribution |
 | --- | --- |
-| Diana | *{e.g. PBX installation and configuration, captures, …}* |
-| Yara | *{…}* |
-| Mohamed Gamal | *{…}* |
+| Diana | worked all togther  |
+| Yara | worked all togther |
+| Mohamed Gamal | worked all togther |
 
-*{Group: fill in who did what. Every member must be able to explain the PBX
-configuration, the captured signaling, and every design decision in the
-skills (proposal §2.4).}*
 
 ## References
 
